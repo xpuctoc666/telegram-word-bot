@@ -204,12 +204,43 @@ def generate_item_data(game: str = "dota") -> dict:
     return {"answer":"Blink Dagger","localized":"Блинк","hint":"телепорт на 1200","cost":"2250","icon_prompt":"dota 2 blink dagger icon"}
 
 def generate_true_false() -> dict:
-    prompt = """Придумай утверждение Правда/Ложь JSON: {"statement": "Эйфелева башня построена в 1889", "is_true": true, "explanation": "К выставке"} Про игры, кино, доту. Только JSON."""
+    prompt = (
+        "Придумай ОДНО интересное нетривиальное утверждение для игры Правда/Ложь. "
+        "Категория: Dota 2, игры, кино, наука. "
+        "НЕ делай слишком простых типа 'В Доте есть герой Пудж' или 'Солнце желтое'. "
+        "Делай средней сложности: с цифрами, механиками, фактами. "
+        "Пример хороших: 'Black King Bar дает 100% сопротивления магии на 10 секунд в первый раз', "
+        "'В CS:GO AWP убивает в ногу с броней', 'Фильм Титаник получил 11 Оскаров'. "
+        "Формат JSON: {\"statement\": \"...\", \"is_true\": true/false, \"explanation\": \"почему\"} Только JSON."
+    )
     text = ai_generate(prompt)
     j = _extract_json(text) if text else None
-    if j and "statement" in j:
-        return j
-    return {"statement":"В Доте 2 есть герой Пудж","is_true":True,"explanation":"Да, Pudge"}
+    if j and "statement" in j and "is_true" in j:
+        stmt = j["statement"].lower()
+        # Фильтр слишком простых
+        simple_phrases = ["есть герой пудж", "есть герой инвокер", "существует герой", "dota 2 это игра", "в доте есть"]
+        if any(p in stmt for p in simple_phrases):
+            # считаем слишком простым, пробуем еще раз или идем в фоллбек
+            pass
+        else:
+            # проверка длины — слишком короткое тоже просто
+            if len(j["statement"]) > 20:
+                return j
+
+    # Хардкор фоллбеки, не простые
+    fallbacks = [
+        {"statement": "Black King Bar в первый раз дает 10 секунд невосприимчивости к магии", "is_true": True, "explanation": "10/9/8/7/6/5 секунд по убыванию"},
+        {"statement": "Aegis исчезает через 5 минут если его не использовать", "is_true": True, "explanation": "5 минут таймер"},
+        {"statement": "В Доте 2 Roshan появляется в одной из двух ям случайно", "is_true": False, "explanation": "Всегда в одной, но меняет сторону"},
+        {"statement": "В CS:GO урон от AWP в ногу с броней убивает", "is_true": False, "explanation": "86 урона в ногу"},
+        {"statement": "Фильм Титаник получил 11 Оскаров", "is_true": True, "explanation": "Повторил рекорд Бен-Гура"},
+        {"statement": "В Minecraft можно сделать невидимое зелье из морковки", "is_true": False, "explanation": "Нужна золотая морковь + ферментированный глаз"},
+        {"statement": "Пудж может хуком вытащить союзника с помощью Aghanim's Shard", "is_true": True, "explanation": "Shard дает союзный хук"},
+        {"statement": "В Доте 2 у Invoker 14 заклинаний", "is_true": False, "explanation": "10 заклинаний, 14 с Aghanim's"},
+        {"statement": "Ульт Faceless Void останавливает время для всех кроме него на 6 секунд на 3 уровне", "is_true": True, "explanation": "Chronosphere 5/5.5/6"},
+        {"statement": "Самый дорогой предмет в Доте 2 стоит 6800 золота", "is_true": False, "explanation": "Самый дорогой — 6200 (Heart, Rapier 5800)"},
+    ]
+    return random.choice(fallbacks)
 
 def generate_alias_word(category="общее") -> str:
     if category in ["dota2","dota"]:

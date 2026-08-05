@@ -21,10 +21,10 @@ app = FastAPI(title="Word Bot Admin", docs_url="/docs")
 security = HTTPBasic()
 
 def check_auth(credentials: HTTPBasicCredentials = Depends(security)):
-    # Простая защита - сверяем пароль с токеном (логин любой, пароль = token)
     if not config.WEB_ADMIN_ENABLED:
         raise HTTPException(status_code=404)
-    if not credentials or credentials.password != config.WEB_ADMIN_TOKEN:
+    # Логин любой, пароль = токен
+    if credentials.password != config.WEB_ADMIN_TOKEN:
         raise HTTPException(status_code=401, detail="Unauthorized", headers={"WWW-Authenticate": "Basic"})
     return True
 
@@ -33,7 +33,12 @@ def get_db():
     conn.row_factory = sqlite3.Row
     return conn
 
-# HTML шаблон инлайн (чтобы не таскать файлы)
+@app.get("/health")
+def health():
+    # без авторизации, для проверки что админка жива
+    return {"status": "ok", "port": config.WEB_ADMIN_PORT, "time": str(__import__('datetime').datetime.now())}
+
+# HTML шаблон
 DASHBOARD_HTML = """
 <!DOCTYPE html>
 <html><head><meta charset="utf-8"><title>Word Bot Admin</title>

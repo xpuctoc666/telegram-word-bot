@@ -1,0 +1,15 @@
+[Unit]
+Description=Word Bot Web Admin Panel
+After=network.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/opt/telegram-word-bot
+Environment="PATH=/opt/telegram-word-bot/venv/bin"
+ExecStart=/opt/telegram-word-bot/venv/bin/python /opt/telegram-word-bot/web_admin.py
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

@@ -482,16 +482,39 @@ async def start_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
             "Привет! Я бот для групп 🎮\n\n"
             "Добавь меня в группу, сделай админом, напиши /start в группе\n\n"
             "Я сам каждый час присылаю игры (7:00-23:00):\n"
-            "• Квиз, Dota2 (герой по эмодзи/фразе/картинке/голосу/предмету)\n"
-            "• Угадай фильм по эмодзи, по AI-постеру, по музыке/цитате\n"
-            "• Угадай игру по эмодзи\n"
-            "• Wordle, Анаграмма, Цепочка, Правда/Ложь, Алиас, Крокодил и др.\n"
-            "• Утром правила сегодняшней игры, вечером топ\n"
-            "• Очки за скорость и без подсказок\n\n"
+            "• Квиз, Dota2, кино по постерам, игры по эмодзи\n"
+            "• Wordle, Цепочка, Правда/Ложь, Алиас и др.\n"
+            "• Утром правила, вечером топ\n"
+            "• Очки за скорость\n\n"
             "Команды: /help /top /daily /quest",
             parse_mode=ParseMode.HTML
         )
+        return
     else:
+        # Проверка — старт только 1 раз
+        existing_chat = database.get_chat(chat.id)
+        existing_game = database.get_game(chat.id)
+        
+        if existing_chat and existing_chat["is_active"]:
+            if existing_game:
+                # Чат уже подключен и игра идет — не спамим
+                await update.message.reply_text(
+                    f"✅ Чат <b>{chat.title}</b> уже подключен!\n\n"
+                    f"Сейчас идет игра: <b>{existing_game['type']}</b>\n"
+                    f"Следующая автоматом через час.\n"
+                    f"Топ: /top • Помощь: /help",
+                    parse_mode=ParseMode.HTML
+                )
+                return
+            else:
+                # Чат есть, но игры нет — тихо запускаем новую без приветствия
+                try:
+                    await send_new_game_to_chat(context, chat.id)
+                except Exception as e:
+                    logger.error(f"start send fail {e}")
+                return
+
+        # Первый раз — приветствие и старт
         database.add_chat(chat.id, chat.title or "group")
         theme = get_today_theme()
         gtype = get_today_game_type()
@@ -510,7 +533,6 @@ async def start_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
             f"Первая игра прямо сейчас! 👇",
             parse_mode=ParseMode.HTML
         )
-        # СРАЗУ шлем игру, без отложки
         try:
             await send_new_game_to_chat(context, chat.id)
         except Exception as e:
