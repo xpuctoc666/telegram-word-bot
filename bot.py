@@ -486,15 +486,13 @@ async def start_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
             "• Угадай фильм по эмодзи, по AI-постеру, по музыке/цитате\n"
             "• Угадай игру по эмодзи\n"
             "• Wordle, Анаграмма, Цепочка, Правда/Ложь, Алиас, Крокодил и др.\n"
-            "• Утром приветствие с правилами, вечером топ\n"
-            "• Очки за скорость и без подсказок\n"
-            "• Гороскоп с матами каждое утро\n\n"
-            "Команды: /help /top /daily /quest /horoscope",
+            "• Утром правила сегодняшней игры, вечером топ\n"
+            "• Очки за скорость и без подсказок\n\n"
+            "Команды: /help /top /daily /quest",
             parse_mode=ParseMode.HTML
         )
     else:
         database.add_chat(chat.id, chat.title or "group")
-        # Приветствие при добавлении
         theme = get_today_theme()
         gtype = get_today_game_type()
         rules = get_game_rules_text(gtype)
@@ -506,15 +504,17 @@ async def start_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
             f"☀️ <b>Сегодня тема: {theme.upper()}</b>\n"
             f"Сейчас игра: <b>{gtype}</b>\n"
             f"{rules}\n\n"
-            f"🏆 Веду таблицу лидеров, каждый правильный ответ = очки (быстрее = больше, подсказки уменьшают очки).\n"
+            f"🏆 Очки: быстрее = больше, подсказки уменьшают.\n"
             f"🎯 Квест: 10 правильных за день = титул Чемпиона.\n"
-            f"🔮 Утром в {config.HOROSCOPE_TIME} — матерный гороскоп.\n"
             f"🌙 В 23:00 — итоги дня и анонс завтра: тема <b>{tomorrow_theme}</b> ({tomorrow_game}).\n\n"
-            f"Первая игра уже через минуту! 👇",
+            f"Первая игра прямо сейчас! 👇",
             parse_mode=ParseMode.HTML
         )
-        # Запускаем первую игру через 10 сек
-        context.job_queue.run_once(lambda ctx: ctx.application.create_task(send_new_game_to_chat(ctx, chat.id)), 10)
+        # СРАЗУ шлем игру, без отложки
+        try:
+            await send_new_game_to_chat(context, chat.id)
+        except Exception as e:
+            logger.error(f"start send fail {e}")
 
 async def help_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
     theme = get_today_theme()
@@ -934,27 +934,26 @@ async def hourly_job(context: ContextTypes.DEFAULT_TYPE):
         await send_new_game_to_chat(context, chat_id)
 
 async def morning_job(context: ContextTypes.DEFAULT_TYPE):
-    """7:00 приветствие с правилами сегодняшней игры"""
+    """7:00 приветствие с правилами сегодняшней игры - без гороскопа"""
     now=datetime.now(tz)
     today_theme = get_today_theme()
     today_gtype = get_today_game_type()
     rules = get_game_rules_text(today_gtype)
     pool = config.GAME_POOLS.get(today_theme, [])
-    pool_text = ", ".join(pool[:5]) + ("..." if len(pool)>5 else "")
+    pool_text = ", ".join(pool[:6])
     for chat_row in database.get_active_chats():
         chat_id=chat_row["chat_id"]
         try:
             text = (
-                f"☀️ <b>Доброе утро, {chat_row['title']}!</b>\n\n"
-                f"Я проснулся и готов играть с {config.ACTIVE_FROM}:00 до {config.ACTIVE_TO}:00.\n\n"
+                f"☀️ <b>Доброе утро, {chat_row['title']}!</b> ☀️\n\n"
+                f"Я проснулся! Играю с {config.ACTIVE_FROM}:00 до {config.ACTIVE_TO}:00 каждый час.\n\n"
                 f"📅 <b>Сегодня тема: {today_theme.upper()}</b>\n"
                 f"Игры дня: {pool_text}\n\n"
                 f"🎮 <b>Сейчас будет: {today_gtype}</b>\n"
                 f"{rules}\n\n"
-                f"🏆 Очки: база {config.BASE_POINTS.get(today_gtype,10)}, +5 за <10с, -2 за подсказку.\n"
-                f"🎯 Квест: 10 правильных за день = титул Чемпиона!\n"
-                f"🔮 В {config.HOROSCOPE_TIME} — гороскоп с матами.\n\n"
-                f"Первая игра уже через пару минут! 👇"
+                f"🏆 Очки: база {config.BASE_POINTS.get(today_gtype,10)}, +5 за ответ <10с, -2 за подсказку.\n"
+                f"🎯 Квест: 10 правильных за день = титул Чемпиона!\n\n"
+                f"Первая игра через пару минут! 👇"
             )
             await context.bot.send_message(chat_id=chat_id, text=text, parse_mode=ParseMode.HTML)
         except Exception as e:
@@ -1032,6 +1031,8 @@ async def truth_end_job(context: ContextTypes.DEFAULT_TYPE):
                 logger.error(f"Truth end fail {e}")
 
 async def horoscope_job(context: ContextTypes.DEFAULT_TYPE):
+    if not config.HOROSCOPE_ENABLED:
+        return
     now=datetime.now(tz)
     today_str=date.today().isoformat()
     try:
@@ -1053,16 +1054,14 @@ async def horoscope_job(context: ContextTypes.DEFAULT_TYPE):
             logger.error(f"Horoscope fail {chat_id}: {e}")
 
 async def handle_new_members(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    """Приветствие когда бота добавили в группу"""
+    """Приветствие когда бота добавили в группу - сразу правила"""
     chat = update.effective_chat
     if not update.message or not update.message.new_chat_members:
         return
-    # Проверяем есть ли наш бот среди новых
     me = await context.bot.get_me()
     bot_added = any(m.id == me.id for m in update.message.new_chat_members)
     if not bot_added:
         return
-    # Бота добавили
     database.add_chat(chat.id, chat.title or "group")
     theme = get_today_theme()
     gtype = get_today_game_type()
@@ -1071,18 +1070,21 @@ async def handle_new_members(update: Update, context: ContextTypes.DEFAULT_TYPE)
     tomorrow_game = get_tomorrow_game_type()
     await update.message.reply_text(
         f"👋 Всем привет! Спасибо что добавили меня в <b>{chat.title}</b>!\n\n"
-        f"Я — игровой бот, который каждый час (7:00-23:00) кидает загадки и игры.\n\n"
+        f"Я — игровой бот, кидаю игры каждый час 7:00-23:00.\n\n"
         f"📅 <b>Сегодня тема: {theme.upper()}</b>\n"
-        f"Будут игры: {', '.join(config.GAME_POOLS.get(theme, [])[:6])}\n\n"
-        f"🎮 <b>Первая игра: {gtype}</b>\n"
+        f"Игры: {', '.join(config.GAME_POOLS.get(theme, [])[:6])}\n\n"
+        f"🎮 <b>Сейчас будет: {gtype}</b>\n"
         f"{rules}\n\n"
-        f"🏆 Очки за скорость: <10с +5, <30с +3, подсказки -2.\n"
-        f"🎯 Сделай 10 правильных за день — получишь титул Чемпиона!\n"
-        f"🔮 Каждое утро в {config.HOROSCOPE_TIME} — гороскоп с матами.\n"
-        f"🌙 В 23:00 — итоги и анонс завтра ({tomorrow_theme} → {tomorrow_game}).\n\n"
-        f"Сделайте меня админом, чтобы я мог писать, и напишите /start для первой игры!",
+        f"🏆 Очки: быстрее = больше, подсказки -2\n"
+        f"🎯 10 правильных за день = титул Чемпиона!\n"
+        f"🌙 В 23:00 — итоги дня и анонс завтра ({tomorrow_theme} → {tomorrow_game}).\n\n"
+        f"Сделайте меня админом и напишите /start — сразу запущу игру!",
         parse_mode=ParseMode.HTML
     )
+    try:
+        await send_new_game_to_chat(context, chat.id)
+    except Exception as e:
+        logger.error(f"new member send fail {e}")
 
 def start_web_admin_in_thread():
     if not config.WEB_ADMIN_ENABLED: return

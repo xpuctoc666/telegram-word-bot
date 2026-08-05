@@ -238,10 +238,18 @@ def generate_math_problem(level=1):
     return {"question": q, "answer": str(ans)}
 
 def generate_horoscope(sign: str, with_profanity: bool = True) -> str:
-    note = "Матерись, жестко, смешно, стендап 18+." if with_profanity else "Без матов, смешно."
-    prompt = f"Гороскоп для {sign} сегодня. {note} 2-3 предложения. Только текст."
+    mat_note = "Можно материться, жестко, смешно, как русский стендап 18+, с матами, про жизнь и игры." if with_profanity else "Без матов, но смешно и с подколами."
+    # Делаем гороскоп связанным с играми / Дотой
+    prompt = (
+        f"Придумай шутливый гороскоп на сегодня для знака {sign}. {mat_note} "
+        f"Свяжи с видеоиграми, Dota 2, CS:GO, MMR, Пудж, Рубик, варды, блинк, Aegis, тильт, клатч. "
+        f"2-3 предложения, позитивный, с приколом, как будто для геймера. Только текст гороскопа."
+    )
     text = ai_generate(prompt)
-    return text[:400] if text and len(text)>10 else f"Сегодня {sign} в ударе, но через жопу. Не ссы."
+    if text and len(text) > 20:
+        # чистим от лишних кавычек
+        return text[:450].strip().strip('"')
+    return f"Сегодня {sign} как Пудж — цепляй удачу крюком и не проеби Aegis. +25 MMR к жизни."
 
 ZODIAC_SIGNS = ["Овен","Телец","Близнецы","Рак","Лев","Дева","Весы","Скорпион","Стрелец","Козерог","Водолей","Рыбы"]
 def get_zodiac_for_user_id(user_id: int) -> str:
