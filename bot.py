@@ -85,6 +85,26 @@ def calc_points(gtype: str, elapsed_seconds: float, hints_used: int, attempts: i
     total = base + bonus - penalty_hints - penalty_attempts
     return max(1, int(total))
 
+# Антиспам: 10 секунд после неправильного ответа
+import time as _time
+COOLDOWN_SECONDS = 10
+wrong_cooldown: dict[tuple[int,int], float] = {}
+
+def check_cooldown(chat_id: int, user_id: int) -> float:
+    key = (chat_id, user_id)
+    last = wrong_cooldown.get(key, 0)
+    now = _time.time()
+    diff = now - last
+    if diff < COOLDOWN_SECONDS:
+        return COOLDOWN_SECONDS - diff
+    return 0
+
+def set_cooldown(chat_id: int, user_id: int):
+    wrong_cooldown[(chat_id, user_id)] = _time.time()
+
+def clear_cooldown(chat_id: int, user_id: int):
+    wrong_cooldown.pop((chat_id, user_id), None)
+
 def reconstruct_game(row):
     gtype = row["type"]
     answer = row["answer"]
@@ -491,30 +511,48 @@ async def start_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
         )
         return
     else:
-        # Проверка — старт только 1 раз
+        # СТРОГО 1 раз — /start больше никогда не запускает игру, только таймер
         existing_chat = database.get_chat(chat.id)
-        existing_game = database.get_game(chat.id)
-        
+
         if existing_chat and existing_chat["is_active"]:
+            existing_game = database.get_game(chat.id)
+            next_text = "через час автоматически"
             if existing_game:
-                # Чат уже подключен и игра идет — не спамим
+                try:
+                    started = datetime.fromisoformat(existing_game["started_at"])
+                    if started.tzinfo is None:
+                        started = tz.localize(started)
+                    next_time = started + __import__('datetime').timedelta(minutes=config.QUESTION_INTERVAL_MINUTES)
+                    now = datetime.now(tz)
+                    delta = (next_time - now).total_seconds()
+                    if delta > 0:
+                        mins = int(delta // 60) + 1
+                        next_text = f"примерно через {mins} мин"
+                    else:
+                        next_text = "скоро"
+                except:
+                    pass
                 await update.message.reply_text(
                     f"✅ Чат <b>{chat.title}</b> уже подключен!\n\n"
-                    f"Сейчас идет игра: <b>{existing_game['type']}</b>\n"
-                    f"Следующая автоматом через час.\n"
+                    f"Сейчас идет: <b>{existing_game['type']}</b>\n"
+                    f"Следующая {next_text} по таймеру.\n"
+                    f"/start больше не запускает игры — только авто каждый час.\n"
                     f"Топ: /top • Помощь: /help",
                     parse_mode=ParseMode.HTML
                 )
                 return
             else:
-                # Чат есть, но игры нет — тихо запускаем новую без приветствия
-                try:
-                    await send_new_game_to_chat(context, chat.id)
-                except Exception as e:
-                    logger.error(f"start send fail {e}")
+                # Игры нет, но чат уже был подключен — НЕ запускаем, только таймер
+                await update.message.reply_text(
+                    f"✅ Чат <b>{chat.title}</b> уже подключен!\n\n"
+                    f"Сейчас игры нет, следующая {next_text} автоматически по таймеру.\n"
+                    f"Бот кидает игры сам каждый час, /start больше не нужен.\n"
+                    f"Топ: /top",
+                    parse_mode=ParseMode.HTML
+                )
                 return
 
-        # Первый раз — приветствие и старт
+        # Первый раз — приветствие и сразу игра
         database.add_chat(chat.id, chat.title or "group")
         theme = get_today_theme()
         gtype = get_today_game_type()
@@ -680,6 +718,14 @@ async def handle_text(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if not is_active_hours():
         return
 
+    # Антиспам: 10 сек после неправильного ответа
+    remaining = check_cooldown(chat_id, user.id)
+    if remaining > 0:
+        # Чтобы не спамить, отвечаем только если текст похож на попытку ответа (короткий)
+        if len(text) < 30:
+            await update.message.reply_text(f"⏳ {user.first_name}, подожди {int(remaining)+1}с — антиспам после неверного ответа!", reply_to_message_id=update.message.message_id)
+        return
+
     game_row = database.get_game(chat_id)
     if not game_row:
         return
@@ -709,6 +755,7 @@ async def handle_text(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if gtype in ["quiz","dota_quiz","game_quiz","hangman","anagram"]:
         is_win, msg = game.check_guess(text)
         if is_win:
+            clear_cooldown(chat_id, user.id)
             points = calc_points(gtype, elapsed, hints_used, game.attempts)
             database.add_score(chat_id, user.id, user.username or "", user.first_name or "Игрок", gtype, points)
             database.delete_game(chat_id)
@@ -716,6 +763,7 @@ async def handle_text(update: Update, context: ContextTypes.DEFAULT_TYPE):
             board_text="\n".join([f"{i+1}. {(r['first_name'] or r['username'])} — {r['score']}" for i,r in enumerate(board)])
             await update.message.reply_text(f"🎉 <b>{user.first_name} УГАДАЛ!</b> +{points} очков (за {int(elapsed)}с, подсказок {hints_used})\n{msg}\n\n🏆 Топ:\n{board_text}\n\nСлед игра через час.", parse_mode=ParseMode.HTML)
         else:
+            set_cooldown(chat_id, user.id)
             if gtype in ["quiz","dota_quiz","game_quiz","hangman"]:
                 revealed_list = json.loads(game_row["revealed"] or "[]")
                 unrevealed = [i for i in range(len(game_row["answer"])) if i not in revealed_list]
@@ -739,6 +787,7 @@ async def handle_text(update: Update, context: ContextTypes.DEFAULT_TYPE):
         if gtype == "chain":
             is_valid, resp = game.check_guess(text)
             if is_valid:
+                clear_cooldown(chat_id, user.id)
                 points = calc_points(gtype, elapsed, hints_used, game.attempts)
                 database.add_score(chat_id, user.id, user.username or "", user.first_name or "Игрок", gtype, points)
                 extra={"last_word":game.last_word,"last_letter":game.last_letter,"used":list(game.used)}
@@ -749,7 +798,10 @@ async def handle_text(update: Update, context: ContextTypes.DEFAULT_TYPE):
                 conn.commit(); conn.close()
                 await update.message.reply_text(f"✅ {resp} +{points} очков! Буква <b>{game.last_letter.upper()}</b>", parse_mode=ParseMode.HTML)
             elif resp and len(text.split())==1:
+                set_cooldown(chat_id, user.id)
                 await update.message.reply_text(resp, parse_mode=ParseMode.HTML)
+            else:
+                set_cooldown(chat_id, user.id)
             return
 
         if gtype == "truth":
@@ -772,12 +824,15 @@ async def handle_text(update: Update, context: ContextTypes.DEFAULT_TYPE):
                 return
             is_win, msg = game.check_guess(text, user.id)
             if is_win:
+                clear_cooldown(chat_id, user.id)
                 points = calc_points(gtype, elapsed, hints_used, game.attempts)
                 database.add_score(chat_id, user.id, user.username or "", user.first_name or "Игрок", gtype, points)
                 if explainer_id:
                     database.add_score(chat_id, explainer_id,"",extra.get("explainer_name","Ведущий"),gtype,points//2)
                 database.delete_game(chat_id)
                 await update.message.reply_text(f"🎉 {msg} +{points} очков {user.first_name} и +{points//2} ведущему!", parse_mode=ParseMode.HTML)
+            else:
+                set_cooldown(chat_id, user.id)
             return
 
         if gtype == "wordle":
@@ -794,6 +849,7 @@ async def handle_text(update: Update, context: ContextTypes.DEFAULT_TYPE):
             cur.execute("UPDATE current_games SET attempts=?, extra_data=? WHERE chat_id=?", (game.attempts, json.dumps(extra, ensure_ascii=False), chat_id))
             conn.commit(); conn.close()
             if is_win is True:
+                clear_cooldown(chat_id, user.id)
                 points = calc_points(gtype, elapsed, hints_used, game.attempts)
                 database.add_score(chat_id, user.id, user.username or "", user.first_name or "Игрок", gtype, points)
                 database.delete_game(chat_id)
@@ -803,13 +859,16 @@ async def handle_text(update: Update, context: ContextTypes.DEFAULT_TYPE):
             elif is_win is None:
                 database.delete_game(chat_id)
                 await update.message.reply_text(feedback, parse_mode=ParseMode.HTML)
-            elif feedback:
-                await update.message.reply_text(feedback, parse_mode=ParseMode.HTML)
+            else:
+                set_cooldown(chat_id, user.id)
+                if feedback:
+                    await update.message.reply_text(feedback, parse_mode=ParseMode.HTML)
             return
 
         # остальные: emoji, dota, movie, math, crocodile...
         is_win, msg = game.check_guess(text)
         if is_win:
+            clear_cooldown(chat_id, user.id)
             points = calc_points(gtype, elapsed, hints_used, game.attempts)
             database.add_score(chat_id, user.id, user.username or "", user.first_name or "Игрок", gtype, points)
             database.delete_game(chat_id)
@@ -817,6 +876,7 @@ async def handle_text(update: Update, context: ContextTypes.DEFAULT_TYPE):
             board_text="\n".join([f"{i+1}. {(r['first_name'] or r['username'])} — {r['score']}" for i,r in enumerate(board)])
             await update.message.reply_text(f"🎉 {user.first_name} угадал +{points} очков (за {int(elapsed)}с)!\n{msg}\n\n🏆 Топ:\n{board_text}", parse_mode=ParseMode.HTML)
         elif msg:
+            set_cooldown(chat_id, user.id)
             # msg может быть подсказкой
             if "Подсказка" in msg:
                 # увеличиваем hints_used
@@ -824,6 +884,9 @@ async def handle_text(update: Update, context: ContextTypes.DEFAULT_TYPE):
                 extra["hints_used"] = extra.get("hints_used",0)+1
                 database.update_game_extra(chat_id, extra)
             await update.message.reply_text(msg, parse_mode=ParseMode.HTML)
+        else:
+            # просто неверный ответ без подсказки — тоже кулдаун
+            set_cooldown(chat_id, user.id)
 
 # === Отправка игр ===
 
