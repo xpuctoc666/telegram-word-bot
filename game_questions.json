@@ -1,0 +1,18 @@
+[
+  {"question": "Валюта в игре Counter-Strike для покупки оружия в раунде?", "answer": "доллары", "category": "игры"},
+  {"question": "Компания создавшая The Witcher 3?", "answer": "cd projekt", "category": "игры"},
+  {"question": "Главный герой GTA San Andreas?", "answer": "сиджей", "category": "игры"},
+  {"question": "Сколько игроков в матче PUBG одновременно максимум?", "answer": "сто", "category": "игры"},
+  {"question": "Игра где надо крафтить киркой и строить базу против зомби?", "answer": "майнкрафт", "category": "игры"},
+  {"question": "Что такое лутбокс в играх?", "answer": "ящик", "category": "игры"},
+  {"question": "Жанр игры Dota 2?", "answer": "моба", "category": "игры"},
+  {"question": "Что означает FPS в играх?", "answer": "шутер", "category": "игры", "aliases": ["стрелялка"]},
+  {"question": "Самая продаваемая игра в мире?", "answer": "майнкрафт", "category": "игры"},
+  {"question": "Корпорация которая купила Activision Blizzard?", "answer": "microsoft", "category": "игры"},
+  {"question": "Что такое батл рояль?", "answer": "королевская битва", "category": "игры"},
+  {"question": "Игра про выживание с динозаврами ARK как расшифровывается?", "answer": "арк", "category": "игры"},
+  {"question": "Главный герой серии игр God of War?", "answer": "кратос", "category": "игры"},
+  {"question": "Что такое читер в играх?", "answer": "мошенник", "category": "игры"},
+  {"question": "Популярная карточная игра от Valve по Доте?", "answer": "артифакт", "category": "игры", "aliases": ["artifact"]},
+  {"question": "Сколько часов надо наиграть чтобы выйти из бана новичков в Доте?", "answer": "сто", "category": "dota2"}
+]

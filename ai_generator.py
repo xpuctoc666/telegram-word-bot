@@ -1,0 +1,248 @@
+"""
+AI генератор - Pollinations бесплатно без ключа
+"""
+import os
+import json
+import random
+import requests
+from typing import Optional
+import config
+
+def _pollinations_generate(prompt: str) -> Optional[str]:
+    try:
+        import urllib.parse
+        encoded = urllib.parse.quote(prompt)
+        # Используем GET с ? - Pollinations любит так
+        url = f"https://text.pollinations.ai/{encoded}?model=openai"
+        resp = requests.get(url, timeout=20)
+        if resp.status_code == 200 and len(resp.text) > 5:
+            return resp.text.strip()
+        # fallback без модели
+        url2 = f"https://text.pollinations.ai/{encoded}"
+        resp2 = requests.get(url2, timeout=20)
+        if resp2.status_code == 200:
+            return resp2.text.strip()
+    except Exception as e:
+        print(f"Pollinations error: {e}")
+    return None
+
+def _openai_generate(prompt: str) -> Optional[str]:
+    try:
+        from openai import OpenAI
+        if not config.OPENAI_API_KEY or config.OPENAI_API_KEY.startswith("123"):
+            return None
+        client = OpenAI(api_key=config.OPENAI_API_KEY)
+        resp = client.chat.completions.create(
+            model=config.OPENAI_MODEL,
+            messages=[{"role": "user", "content": prompt}],
+            max_tokens=500
+        )
+        return resp.choices[0].message.content.strip()
+    except Exception as e:
+        print(f"OpenAI error: {e}")
+        return None
+
+def _groq_generate(prompt: str) -> Optional[str]:
+    try:
+        if not config.GROQ_API_KEY:
+            return None
+        headers = {"Authorization": f"Bearer {config.GROQ_API_KEY}", "Content-Type": "application/json"}
+        data = {"model": "llama3-8b-8192", "messages": [{"role": "user", "content": prompt}], "max_tokens": 500}
+        resp = requests.post("https://api.groq.com/openai/v1/chat/completions", json=data, headers=headers, timeout=20)
+        if resp.status_code == 200:
+            return resp.json()["choices"][0]["message"]["content"].strip()
+    except Exception as e:
+        print(f"Groq error: {e}")
+    return None
+
+def ai_generate(prompt: str) -> str:
+    provider = config.AI_PROVIDER
+    result = None
+    if provider == "openai":
+        result = _openai_generate(prompt)
+    elif provider == "groq":
+        result = _groq_generate(prompt)
+    elif provider == "pollinations":
+        result = _pollinations_generate(prompt)
+    else:
+        if config.OPENAI_API_KEY and not config.OPENAI_API_KEY.startswith("123"):
+            result = _openai_generate(prompt)
+        if not result and config.GROQ_API_KEY:
+            result = _groq_generate(prompt)
+        if not result:
+            result = _pollinations_generate(prompt)
+    return result or ""
+
+def _extract_json(text: str) -> dict | None:
+    try:
+        start = text.find("{")
+        end = text.rfind("}")+1
+        if start!=-1 and end!=-1:
+            return json.loads(text[start:end])
+    except:
+        pass
+    return None
+
+# === Генераторы ===
+
+def generate_question(category: str = "общее") -> dict:
+    prompts = {
+        "dota2": "Придумай вопрос про Dota 2 для викторины. Формат JSON: {\"question\": \"...?\", \"answer\": \"одно слово\", \"category\": \"dota2\"}",
+        "игры": "Придумай вопрос про видеоигры для викторины. Формат JSON: {\"question\": \"...?\", \"answer\": \"одно слово\", \"category\": \"игры\"}",
+        "кино": "Придумай вопрос про кино. JSON: {\"question\": \"?\", \"answer\": \"одно слово\", \"category\": \"кино\"}",
+    }
+    prompt = prompts.get(category, f"Придумай вопрос категории {category} для чат-викторины. JSON: {{\"question\": \"...\", \"answer\": \"одно слово\", \"category\": \"{category}\"}}")
+    prompt += " Ответ 1-2 слова, вопрос интересный. Только JSON."
+    text = ai_generate(prompt)
+    j = _extract_json(text) if text else None
+    if j and "question" in j and "answer" in j:
+        j["category"]=category
+        return j
+    # фоллбек из файлов
+    try:
+        paths = {
+            "dota2": config.DOTA_QUESTIONS_PATH,
+            "dota": config.DOTA_QUESTIONS_PATH,
+            "игры": config.GAME_QUESTIONS_PATH,
+            "game": config.GAME_QUESTIONS_PATH,
+        }
+        p = paths.get(category, config.QUESTIONS_FULL_PATH)
+        with open(p, "r", encoding="utf-8") as f:
+            qs = json.load(f)
+            return random.choice(qs)
+    except:
+        pass
+    fallback = {
+        "dota2": {"question": "Герой с крюком из Доты?", "answer": "пудж", "category": "dota2"},
+        "игры": {"question": "Компания создавшая Доту 2?", "answer": "valve", "category": "игры"},
+    }
+    return fallback.get(category, {"question": "Столица Франции?", "answer": "париж", "category": category})
+
+def generate_game_question() -> dict:
+    return generate_question("игры")
+
+def generate_emoji_puzzle(category: str = "фильмы") -> dict:
+    prompts = {
+        "фильмы": "Придумай загадку 'угадай фильм по эмодзи' JSON: {\"emojis\": \"🦁👑\", \"answer\": \"король лев\", \"hint\": \"мульт про льва\", \"category\": \"кино\"}",
+        "игры": "Придумай загадку 'угадай видеоигру по эмодзи' JSON: {\"emojis\": \"🧱⛏️\", \"answer\": \"майнкрафт\", \"hint\": \"песочница\", \"category\": \"игры\"}",
+        "dota": "Придумай загадку 'угадай героя Dota 2 по эмодзи' JSON: {\"emojis\": \"🥩🪝\", \"answer\": \"Пудж\", \"hint\": \"толстяк\", \"category\": \"dota2\"}",
+    }
+    prompt = prompts.get(category, prompts["фильмы"]) + " 2-4 эмодзи, известный. Только JSON."
+    text = ai_generate(prompt)
+    j = _extract_json(text) if text else None
+    if j and "emojis" in j and "answer" in j:
+        return j
+    # фоллбек
+    fallbacks = {
+        "фильмы": {"emojis":"🦁👑","answer":"король лев","hint":"мульт"},
+        "игры": {"emojis":"🧱⛏️","answer":"майнкрафт","hint":"кубы"},
+        "dota": {"emojis":"🥩🪝","answer":"Пудж","hint":"мясо"},
+    }
+    return fallbacks.get(category, fallbacks["фильмы"])
+
+def generate_emoji_movie_puzzle() -> dict:
+    return generate_emoji_puzzle("фильмы")
+
+def generate_emoji_game_puzzle() -> dict:
+    return generate_emoji_puzzle("игры")
+
+def generate_dota_emoji_puzzle() -> dict:
+    j = generate_emoji_puzzle("dota")
+    return {
+        "name": j["answer"].lower(),
+        "localized": j["answer"],
+        "emoji_puzzle": j["emojis"],
+        "emoji_hint": j.get("hint","герой доты"),
+        "replicas": [f"{j['answer']} в деле!"],
+        "role": "Герой",
+        "image_prompt": f"dota 2 {j['answer']} hero"
+    }
+
+def generate_dota_replica_puzzle() -> dict:
+    prompt = """Придумай героя Dota 2 и его реплику JSON: {"localized": "Пудж", "name": "pudge", "replica": "Свежее мясо!", "role": "Танк"} Только JSON."""
+    text = ai_generate(prompt)
+    j = _extract_json(text) if text else None
+    if j and "localized" in j:
+        j.setdefault("name", j["localized"].lower())
+        j.setdefault("role","")
+        j.setdefault("emoji_puzzle","🎮")
+        j.setdefault("image_prompt", f"dota 2 {j['localized']}")
+        j.setdefault("replicas",[j.get("replica","")])
+        return j
+    try:
+        with open(config.DOTA_HEROES_PATH, "r", encoding="utf-8") as f:
+            return random.choice(json.load(f))
+    except:
+        return {"name":"pudge","localized":"Пудж","replicas":["Свежее мясо!"],"role":"Танк","emoji_puzzle":"🥩🪝","image_prompt":"pudge"}
+
+def generate_movie_poster_data() -> dict:
+    prompt = """Придумай фильм для игры 'угадай по AI постеру' JSON: {"answer": "Титаник", "hint": "корабль, любовь, айсберг", "genre": "драма", "year": "1997", "poster_prompt": "huge ship sinking, romantic couple, iceberg, movie poster style"} Только JSON."""
+    text = ai_generate(prompt)
+    j = _extract_json(text) if text else None
+    if j and "answer" in j:
+        j.setdefault("hint","фильм")
+        j.setdefault("poster_prompt", f"movie poster {j['answer']}")
+        return j
+    return {"answer":"Титаник","hint":"корабль айсберг любовь","genre":"драма","year":"1997","poster_prompt":"movie poster titanic ship iceberg couple"}
+
+def generate_movie_music_data() -> dict:
+    prompt = """Придумай фильм для игры 'угадай по саундтреку' JSON: {"answer": "Интерстеллар", "hint": "космос, орган, Ханс Циммер", "quote": "Мы должны выходить за пределы", "music_desc": "мелодия на органе, космос, эпик"} Только JSON."""
+    text = ai_generate(prompt)
+    j = _extract_json(text) if text else None
+    if j and "answer" in j:
+        return j
+    return {"answer":"Интерстеллар","hint":"космос, Циммер, орган","quote":"Любовь — единственное, что трансцендирует время","music_desc":"органная эпичная музыка"}
+
+def generate_item_data(game: str = "dota") -> dict:
+    prompt = f"""Придумай предмет из {game} для игры угадай по иконке JSON: {{"answer": "Blink Dagger", "localized": "Блинк", "hint": "прыжок, 15 сек кд", "cost": "2250", "icon_prompt": "dota 2 blink dagger icon blue dagger"}} Только JSON."""
+    text = ai_generate(prompt)
+    j = _extract_json(text) if text else None
+    if j and "answer" in j:
+        j.setdefault("localized", j["answer"])
+        j.setdefault("icon_prompt", f"{game} {j['answer']} icon")
+        return j
+    return {"answer":"Blink Dagger","localized":"Блинк","hint":"телепорт на 1200","cost":"2250","icon_prompt":"dota 2 blink dagger icon"}
+
+def generate_true_false() -> dict:
+    prompt = """Придумай утверждение Правда/Ложь JSON: {"statement": "Эйфелева башня построена в 1889", "is_true": true, "explanation": "К выставке"} Про игры, кино, доту. Только JSON."""
+    text = ai_generate(prompt)
+    j = _extract_json(text) if text else None
+    if j and "statement" in j:
+        return j
+    return {"statement":"В Доте 2 есть герой Пудж","is_true":True,"explanation":"Да, Pudge"}
+
+def generate_alias_word(category="общее") -> str:
+    if category in ["dota2","dota"]:
+        try:
+            with open(config.DOTA_HEROES_PATH, "r", encoding="utf-8") as f:
+                h = random.choice(json.load(f))
+            return h["localized"]
+        except: pass
+    prompt = f"Слово для Алиас категории {category}. Одно существительное, только слово."
+    text = ai_generate(prompt)
+    if text:
+        w = text.split()[0].strip(".,!?:\"'").lower()
+        if 2 <= len(w) <= 20:
+            return w
+    return random.choice(["кошка","пицца","пудж","аегис","рошан","майнкрафт","инвокер"])
+
+def generate_math_problem(level=1):
+    if level==1:
+        a=random.randint(10,99); b=random.randint(2,20); op=random.choice(["*","+","-"])
+        if op=="*": ans=a*b; q=f"{a} × {b} = ?"
+        elif op=="+": ans=a+b; q=f"{a} + {b} = ?"
+        else: ans=a-b; q=f"{a} - {b} = ?"
+    else:
+        a=random.randint(10,50); b=random.randint(2,20); c=random.randint(2,10)
+        q=f"{a} + {b} × {c} = ?"; ans=a+b*c
+    return {"question": q, "answer": str(ans)}
+
+def generate_horoscope(sign: str, with_profanity: bool = True) -> str:
+    note = "Матерись, жестко, смешно, стендап 18+." if with_profanity else "Без матов, смешно."
+    prompt = f"Гороскоп для {sign} сегодня. {note} 2-3 предложения. Только текст."
+    text = ai_generate(prompt)
+    return text[:400] if text and len(text)>10 else f"Сегодня {sign} в ударе, но через жопу. Не ссы."
+
+ZODIAC_SIGNS = ["Овен","Телец","Близнецы","Рак","Лев","Дева","Весы","Скорпион","Стрелец","Козерог","Водолей","Рыбы"]
+def get_zodiac_for_user_id(user_id: int) -> str:
+    return ZODIAC_SIGNS[user_id % len(ZODIAC_SIGNS)]
