@@ -4,29 +4,46 @@ from dotenv import load_dotenv
 load_dotenv()
 
 BOT_TOKEN = os.getenv("BOT_TOKEN") or "123456:TEST"
-TIMEZONE = os.getenv("TIMEZONE", "Europe/Berlin")
-ACTIVE_FROM = int(os.getenv("ACTIVE_FROM", "7"))
+# Твоя таймзона — Москва, чтобы 23:00 было 23:00 МСК, а не 00:00
+TIMEZONE = os.getenv("TIMEZONE", "Europe/Moscow")
+
+# Игры теперь с 8:00 до 23:00 МСК
+ACTIVE_FROM = int(os.getenv("ACTIVE_FROM", "8"))
 ACTIVE_TO = int(os.getenv("ACTIVE_TO", "23"))
+
+# Утреннее приветствие + гороскоп в 7:00 МСК
+MORNING_TIME = os.getenv("MORNING_TIME", "07:00")
+HOROSCOPE_TIME = os.getenv("HOROSCOPE_TIME", "07:00")
+
 QUESTION_INTERVAL_MINUTES = int(os.getenv("QUESTION_INTERVAL_MINUTES", "60"))
 
+# Темы по дням — в КАЖДОМ дне теперь есть нейро-картинки
 DAILY_GAMES = {
-    0: "dota",
-    1: "movie",
-    2: "quiz",
-    3: "game",
-    4: "wordle",
-    5: "fun",
-    6: "mix"
+    0: "dota",   # Понедельник — Дота
+    1: "movie",  # Вторник — Кино
+    2: "quiz",   # Среда — Квиз
+    3: "game",   # Четверг — Игры
+    4: "wordle", # Пятница — Слова
+    5: "fun",    # Суббота — Фан
+    6: "mix"     # Воскресенье — Микс
 }
 
+# В каждом пуле обязательно есть что-то с нейросетью и картинками
 GAME_POOLS = {
-    "dota": ["dota_emoji", "dota_replica", "dota_image", "dota_item", "dota_voice", "dota_quiz"],
-    "movie": ["emoji_movie", "movie_poster", "movie_music", "movie_quote"],
-    "quiz": ["quiz", "trivia", "truth", "math"],
-    "game": ["emoji_game", "game_quiz", "game_emoji_ai", "trivia"],
-    "wordle": ["wordle", "anagram", "chain"],
-    "fun": ["alias", "crocodile", "emoji_movie", "math", "truth"],
-    "mix": ["quiz","wordle","anagram","trivia","chain","truth","alias","crocodile","emoji_movie","emoji_game","dota_emoji","dota_replica","dota_image","dota_item","dota_voice","movie_poster","movie_music","math","dota_quiz","game_quiz"]
+    # Понедельник — Дота: 4 из 6 с картинками/нейро
+    "dota": ["dota_image", "dota_item", "dota_emoji", "dota_voice", "dota_replica", "dota_quiz"],
+    # Вторник — Кино: 2 постера + эмодзи + музыка
+    "movie": ["movie_poster", "emoji_movie", "movie_music", "movie_quote"],
+    # Среда — Квиз: добавили нейропостер и крокодила с картинкой
+    "quiz": ["quiz", "trivia", "truth", "movie_poster", "crocodile", "math"],
+    # Четверг — Игры: эмодзи игры + предмет + постер
+    "game": ["emoji_game", "game_emoji_ai", "dota_item", "movie_poster", "game_quiz", "trivia"],
+    # Пятница — Слова: крокодил с картинкой + эмодзи
+    "wordle": ["wordle", "anagram", "chain", "crocodile", "emoji_game"],
+    # Суббота — Фан: почти все с нейрой
+    "fun": ["crocodile", "movie_poster", "dota_image", "alias", "emoji_movie", "truth"],
+    # Воскресенье — Микс всего (50% с картинками)
+    "mix": ["quiz","wordle","dota_image","movie_poster","emoji_movie","emoji_game","dota_emoji","dota_item","dota_voice","crocodile","anagram","chain","truth","alias","math","dota_quiz","game_quiz"]
 }
 
 ALL_GAME_TYPES = GAME_POOLS["mix"]
@@ -39,28 +56,28 @@ BASE_POINTS = {
 }
 
 GAME_RULES = {
-    "quiz": "🧠 <b>Квиз</b>: вопрос, ответ — одно слово. Пишите в чат. За каждые 3 неверных открою 1 букву. Быстрее = больше очков!",
-    "dota_quiz": "🎮 <b>Dota-викторина</b>: вопрос про Доту 2. Ответ — слово. Подсказки каждые 3 сообщения.",
-    "game_quiz": "🎮 <b>Игровая викторина</b>: вопрос про видеоигры. Ответ — одно слово.",
-    "wordle": "🟩 <b>Wordle</b>: слово 5 букв. 🟩 — на месте, 🟨 — есть но не там, ⬜ — нет. 6 попыток на чат!",
-    "anagram": "🔀 <b>Анаграмма</b>: буквы перемешаны. Расшифруй слово.",
-    "trivia": "🎯 <b>Викторина</b>: 4 варианта А,Б,В,Г. Пиши букву или слово.",
-    "chain": "⛓ <b>Цепочка</b>: я пишу 'арбуз', вам на 'З'. Нельзя повторяться.",
-    "truth": "🤔 <b>Правда/Ложь</b>: я кидаю утверждение. Голосуй кнопкой или словом правда/ложь. Итоги через 2 мин.",
-    "alias": "🗣️ <b>Алиас</b>: ведущему шепчу слово кнопкой, он объясняет без корня, остальные угадывают.",
-    "crocodile": "🐊 <b>Крокодил</b>: картинка от нейронки по слову, угадай слово.",
-    "emoji_movie": "🎬 <b>Фильм по эмодзи</b>: угадай фильм по эмодзи. Нейронка генерит бесконечно!",
-    "emoji_game": "🎮 <b>Игра по эмодзи</b>: 🧱⛏️=Майнкрафт. Угадай игру!",
-    "game_emoji_ai": "🎮 <b>Игра по эмодзи AI</b>: угадай игру, нейронка придумывает.",
-    "dota_emoji": "🎮 <b>Герой Доты по эмодзи</b>: 🥩🪝=Пудж. Угадай героя!",
+    "quiz": "🧠 <b>Квиз</b>: вопрос, ответ — одно слово. За каждые 3 неверных открою букву.",
+    "dota_quiz": "🎮 <b>Dota-викторина</b>: вопрос про Доту 2.",
+    "game_quiz": "🎮 <b>Игровая викторина</b>: вопрос про видеоигры.",
+    "wordle": "🟩 <b>Wordle</b>: 5 букв. 🟩 на месте, 🟨 есть но не там, ⬜ нет. 6 попыток!",
+    "anagram": "🔀 <b>Анаграмма</b>: буквы перемешаны.",
+    "trivia": "🎯 <b>Викторина</b>: 4 варианта А,Б,В,Г.",
+    "chain": "⛓ <b>Цепочка</b>: арбуз → зебра → ...",
+    "truth": "🤔 <b>Правда/Ложь</b>: голосуй кнопкой.",
+    "alias": "🗣️ <b>Алиас</b>: ведущему шепчу слово, он объясняет без корня.",
+    "crocodile": "🐊 <b>Крокодил (нейро)</b>: AI картинка по слову, угадай слово!",
+    "emoji_movie": "🎬 <b>Фильм по эмодзи (нейро)</b>: нейронка придумала.",
+    "emoji_game": "🎮 <b>Игра по эмодзи (нейро)</b>: 🧱⛏️=Minecraft.",
+    "game_emoji_ai": "🎮 <b>Игра по эмодзи AI</b>: нейронка генерит бесконечно.",
+    "dota_emoji": "🎮 <b>Герой Доты по эмодзи (нейро)</b>: 🥩🪝=Пудж",
     "dota_replica": "🔊 <b>Герой по фразе</b>: 'Свежее мясо!' — кто?",
-    "dota_voice": "🎙️ <b>Герой по голосу</b>: пришлю голосовое с репликой, угадай героя.",
-    "dota_image": "🖼️ <b>Герой по картинке</b>: AI-арт героя, угадай кто.",
-    "dota_item": "🗡️ <b>Предмет по иконке</b>: AI иконка Blink, Rapier — что это?",
-    "movie_poster": "🖼️ <b>Фильм по AI-постеру</b>: нейронка рисует постер, угадай фильм.",
-    "movie_music": "🎵 <b>Фильм по музыке</b>: описание саундтрека + голосовая цитата.",
-    "movie_quote": "💬 <b>Фильм по цитате</b>: угадай фильм по фразе.",
-    "math": "🧮 <b>Математика</b>: реши пример, кто первый — больше очков.",
+    "dota_voice": "🎙️ <b>Герой по голосу (нейро TTS)</b>: пришлю голосовое.",
+    "dota_image": "🖼️ <b>Герой по AI картинке (нейро)</b>: AI-арт героя.",
+    "dota_item": "🗡️ <b>Предмет по иконке (нейро)</b>: AI иконка Blink, Rapier.",
+    "movie_poster": "🖼️ <b>Фильм по AI-постеру (нейро)</b>: нейронка рисует постер.",
+    "movie_music": "🎵 <b>Фильм по музыке (нейро)</b>: описание + голосовая цитата.",
+    "movie_quote": "💬 <b>Фильм по цитате</b>: угадай по фразе.",
+    "math": "🧮 <b>Математика</b>: реши на скорость.",
 }
 
 DB_PATH = "data/bot.db"
@@ -83,8 +100,7 @@ WEB_ADMIN_PORT = int(os.getenv("WEB_ADMIN_PORT", "8000"))
 WEB_ADMIN_TOKEN = os.getenv("WEB_ADMIN_TOKEN", "admin123")
 
 HOROSCOPE_ENABLED = os.getenv("HOROSCOPE_ENABLED", "true").lower() == "true"
-HOROSCOPE_TIME = os.getenv("HOROSCOPE_TIME", "08:00")
-HOROSCOPE_WITH_PROFANITY = os.getenv("HOROSCOPE_WITH_PROFANITY", "true").lower() == "true"
+HOROSCOPE_TIME = os.getenv("HOROSCOPE_TIME", "07:00")
 
 TTS_ENABLED = os.getenv("TTS_ENABLED", "true").lower() == "true"
 TTS_LANG = os.getenv("TTS_LANG", "ru")
