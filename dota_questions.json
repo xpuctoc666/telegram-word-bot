@@ -1,53 +1,305 @@
 [
-  {"question": "Как зовут толстого героя с крюком из Доты?", "answer": "пудж", "category": "dota2"},
-  {"question": "Герой Доты 2 который ворует заклинания?", "answer": "рубик", "category": "dota2"},
-  {"question": "Сколько героев в Доте 2 на 2024 год (примерно)?", "answer": "124", "category": "dota2"},
-  {"question": "Как называется ульт Пуджа?", "answer": "dismember", "category": "dota2"},
-  {"question": "Как зовут ледяную девочку саппорта из Доты?", "answer": "цм", "category": "dota2", "aliases": ["кристал", "мейден", "crystal maiden"]},
-  {"question": "Руна которая дает невидимость?", "answer": "инвиз", "category": "dota2"},
-  {"question": "Что покупают чтобы видеть невидимых?", "answer": "даст", "category": "dota2", "aliases": ["dust", "пыль"]},
-  {"question": "Самый главный турнир по Доте 2?", "answer": "инт", "category": "dota2", "aliases": ["интернешнл", "ti"]},
-  {"question": "Команда которая выиграла TI 2023?", "answer": "spirit", "category": "dota2", "aliases": ["тим спирит"]},
-  {"question": "Как зовут героя с фразой Свежее мясо!?", "answer": "пудж", "category": "dota2"},
-  {"question": "Какой предмет делает тебя невидимым?", "answer": "shadow blade", "category": "dota2", "aliases": ["лотар", "sb"]},
-  {"question": "Как называется кура которая летает?", "answer": "курьер", "category": "dota2"},
-  {"question": "Сколько золота дает крип?", "answer": "40", "category": "dota2"},
-  {"question": "Герой который кричит АУЕ и крутится как юла?", "answer": "джагер", "category": "dota2", "aliases": ["juggernaut"]},
-  {"question": "Что означает АФК в Доте?", "answer": "отошел", "category": "игры"},
-  {"question": "Самая популярная игра в Steam?", "answer": "дота", "category": "игры", "aliases": ["dota 2", "cs go"]},
-  {"question": "Как называется игра про танки от Wargaming?", "answer": "тундра", "category": "игры", "aliases": ["world of tanks", "wot"]},
-  {"question": "Валюта в CS:GO для покупки скинов?", "answer": "доллар", "category": "игры", "aliases": ["usd"]},
-  {"question": "Герой Доты с самым большим количеством заклинаний (10)?", "answer": "инвокер", "category": "dota2"},
-  {"question": "Что собирает Shadow Fiend?", "answer": "души", "category": "dota2"},
-  {"question": "Предмет который возвращает тебя на базу?", "answer": "тп", "category": "dota2", "aliases": ["телепорт", "tp"]},
-  {"question": "Как зовут девушку с луком которая кричит Тишина!", "answer": "дроу", "category": "dota2", "aliases": ["drow ranger"]},
-  {"question": "Ульт Зевса бьет по...", "answer": "всем", "category": "dota2"},
-  {"question": "Кто говорит фразу Fresh meat?", "answer": "пудж", "category": "dota2"},
-  {"question": "Главный злодей в Dota 2 Lore - кто?", "answer": "воид", "category": "dota2", "aliases": ["faceless void"]},
-  {"question": "Как называется карта в Доте?", "answer": "мидас", "category": "дразнилка", "aliases": ["карта одна"]},
-  {"question": "Сколько рун появляется на карте?", "answer": "семь", "category": "dota2"},
-  {"question": "Игра где надо ставить бомбы Techies?", "answer": "дота", "category": "dota2"},
-  {"question": "Фраза Rubick: Это теперь ...?", "answer": "мое", "category": "dota2"},
-  {"question": "Что падает с Рошана?", "answer": "аегис", "category": "dota2"},
-  {"question": "Сокращение GG что значит?", "answer": "хорошая игра", "category": "игры", "aliases": ["good game"]},
-  {"question": "Самая дорогая игра в Steam по скинам?", "answer": "cs go", "category": "игры"},
-  {"question": "Первая MOBA игра?", "answer": "дота", "category": "игры"},
-  {"question": "Компания которая сделала Доту 2?", "answer": "valve", "category": "игры"},
-  {"question": "Что такое MMR в Доте?", "answer": "рейтинг", "category": "dota2"},
-  {"question": "Сколько минут длится день в Доте?", "answer": "пять", "category": "dota2"},
-  {"question": "Герой который может украсть Aegis?", "answer": "рубик", "category": "dota2"},
-  {"question": "У кого ульт Echo Slam?", "answer": "шейкер", "category": "dota2", "aliases": ["earthshaker"]},
-  {"question": "Герой с фразой Тишина! (Silence)?", "answer": "дровка", "category": "dota2", "aliases": ["drow ranger", "дроу"]},
-  {"question": "Предмет BKB расшифровывается как?", "answer": "black king bar", "category": "dota2"},
-  {"question": "Сколько золота стоит Rapier?", "answer": "5800", "category": "dota2"},
-  {"question": "Герой который взрывается как Techies - как зовут?", "answer": "течис", "category": "dota2"},
-  {"question": "Что такое Рошан?", "answer": "босс", "category": "dota2"},
-  {"question": "Лучший герой для новичков, с пассивкой Spin?", "answer": "акс", "category": "dota2", "aliases": ["axe"]},
-  {"question": "Герой с ультом Omnislash?", "answer": "джаггернаут", "category": "dota2", "aliases": ["juggernaut"]},
-  {"question": "Фраза Pudge: Hook зацепил! Оригинал на английском?", "answer": "fresh meat", "category": "dota2"},
-  {"question": "Сколько игроков в команде в Доте?", "answer": "пять", "category": "dota2"},
-  {"question": "Что такое Dota Plus?", "answer": "подписка", "category": "dota2"},
-  {"question": "Самый популярный стример по Доте в СНГ?", "answer": "никс", "category": "dota2", "aliases": ["nix", "stray", "папич"]},
-  {"question": "Мемная фраза Папича?", "answer": "впизду", "category": "игры", "aliases": ["черканул", "даун"]},
-  {"question": "Игра где надо строить базу и крипов, предшественник Доты?", "answer": "warcraft", "category": "игры"}
+  {
+    "question": "Как зовут толстого героя с крюком из Доты?",
+    "answer": "пудж",
+    "category": "dota2"
+  },
+  {
+    "question": "Герой Доты 2 который ворует заклинания?",
+    "answer": "рубик",
+    "category": "dota2"
+  },
+  {
+    "question": "Сколько героев в Доте 2 на 2024 год (примерно)?",
+    "answer": "124",
+    "category": "dota2"
+  },
+  {
+    "question": "Как называется ульт Пуджа?",
+    "answer": "dismember",
+    "category": "dota2"
+  },
+  {
+    "question": "Руна которая дает невидимость?",
+    "answer": "инвиз",
+    "category": "dota2"
+  },
+  {
+    "question": "Что покупают чтобы видеть невидимых?",
+    "answer": "даст",
+    "category": "dota2",
+    "aliases": [
+      "dust",
+      "пыль"
+    ]
+  },
+  {
+    "question": "Самый главный турнир по Доте 2?",
+    "answer": "инт",
+    "category": "dota2",
+    "aliases": [
+      "интернешнл",
+      "ti"
+    ]
+  },
+  {
+    "question": "Команда которая выиграла TI 2023?",
+    "answer": "spirit",
+    "category": "dota2",
+    "aliases": [
+      "тим спирит"
+    ]
+  },
+  {
+    "question": "Как зовут героя с фразой Свежее мясо!?",
+    "answer": "пудж",
+    "category": "dota2"
+  },
+  {
+    "question": "Какой предмет делает тебя невидимым?",
+    "answer": "shadow blade",
+    "category": "dota2",
+    "aliases": [
+      "лотар",
+      "sb"
+    ]
+  },
+  {
+    "question": "Как называется кура которая летает?",
+    "answer": "курьер",
+    "category": "dota2"
+  },
+  {
+    "question": "Герой который кричит АУЕ и крутится как юла?",
+    "answer": "джагер",
+    "category": "dota2",
+    "aliases": [
+      "juggernaut"
+    ]
+  },
+  {
+    "question": "Что означает АФК в Доте?",
+    "answer": "отошел",
+    "category": "игры"
+  },
+  {
+    "question": "Самая популярная игра в Steam?",
+    "answer": "дота",
+    "category": "игры",
+    "aliases": [
+      "dota 2",
+      "cs go"
+    ]
+  },
+  {
+    "question": "Как называется игра про танки от Wargaming?",
+    "answer": "тундра",
+    "category": "игры",
+    "aliases": [
+      "world of tanks",
+      "wot"
+    ]
+  },
+  {
+    "question": "Валюта в CS:GO для покупки скинов?",
+    "answer": "доллар",
+    "category": "игры",
+    "aliases": [
+      "usd"
+    ]
+  },
+  {
+    "question": "Герой Доты с самым большим количеством заклинаний (10)?",
+    "answer": "инвокер",
+    "category": "dota2"
+  },
+  {
+    "question": "Что собирает Shadow Fiend?",
+    "answer": "души",
+    "category": "dota2"
+  },
+  {
+    "question": "Как зовут девушку с луком которая кричит Тишина!",
+    "answer": "дроу",
+    "category": "dota2",
+    "aliases": [
+      "drow ranger"
+    ]
+  },
+  {
+    "question": "Ульт Зевса бьет по...",
+    "answer": "всем",
+    "category": "dota2"
+  },
+  {
+    "question": "Кто говорит фразу Fresh meat?",
+    "answer": "пудж",
+    "category": "dota2"
+  },
+  {
+    "question": "Главный злодей в Dota 2 Lore - кто?",
+    "answer": "воид",
+    "category": "dota2",
+    "aliases": [
+      "faceless void"
+    ]
+  },
+  {
+    "question": "Как называется карта в Доте?",
+    "answer": "мидас",
+    "category": "дразнилка",
+    "aliases": [
+      "карта одна"
+    ]
+  },
+  {
+    "question": "Сколько рун появляется на карте?",
+    "answer": "семь",
+    "category": "dota2"
+  },
+  {
+    "question": "Игра где надо ставить бомбы Techies?",
+    "answer": "дота",
+    "category": "dota2"
+  },
+  {
+    "question": "Фраза Rubick: Это теперь ...?",
+    "answer": "мое",
+    "category": "dota2"
+  },
+  {
+    "question": "Что падает с Рошана?",
+    "answer": "аегис",
+    "category": "dota2"
+  },
+  {
+    "question": "Сокращение GG что значит?",
+    "answer": "хорошая игра",
+    "category": "игры",
+    "aliases": [
+      "good game"
+    ]
+  },
+  {
+    "question": "Самая дорогая игра в Steam по скинам?",
+    "answer": "cs go",
+    "category": "игры"
+  },
+  {
+    "question": "Первая MOBA игра?",
+    "answer": "дота",
+    "category": "игры"
+  },
+  {
+    "question": "Компания которая сделала Доту 2?",
+    "answer": "valve",
+    "category": "игры"
+  },
+  {
+    "question": "Что такое MMR в Доте?",
+    "answer": "рейтинг",
+    "category": "dota2"
+  },
+  {
+    "question": "Сколько минут длится день в Доте?",
+    "answer": "пять",
+    "category": "dota2"
+  },
+  {
+    "question": "Герой который может украсть Aegis?",
+    "answer": "рубик",
+    "category": "dota2"
+  },
+  {
+    "question": "У кого ульт Echo Slam?",
+    "answer": "шейкер",
+    "category": "dota2",
+    "aliases": [
+      "earthshaker"
+    ]
+  },
+  {
+    "question": "Герой с фразой Тишина! (Silence)?",
+    "answer": "дровка",
+    "category": "dota2",
+    "aliases": [
+      "drow ranger",
+      "дроу"
+    ]
+  },
+  {
+    "question": "Предмет BKB расшифровывается как?",
+    "answer": "black king bar",
+    "category": "dota2"
+  },
+  {
+    "question": "Сколько золота стоит Rapier?",
+    "answer": "5800",
+    "category": "dota2"
+  },
+  {
+    "question": "Герой который взрывается как Techies - как зовут?",
+    "answer": "течис",
+    "category": "dota2"
+  },
+  {
+    "question": "Что такое Рошан?",
+    "answer": "босс",
+    "category": "dota2"
+  },
+  {
+    "question": "Лучший герой для новичков, с пассивкой Spin?",
+    "answer": "акс",
+    "category": "dota2",
+    "aliases": [
+      "axe"
+    ]
+  },
+  {
+    "question": "Герой с ультом Omnislash?",
+    "answer": "джаггернаут",
+    "category": "dota2",
+    "aliases": [
+      "juggernaut"
+    ]
+  },
+  {
+    "question": "Фраза Pudge: Hook зацепил! Оригинал на английском?",
+    "answer": "fresh meat",
+    "category": "dota2"
+  },
+  {
+    "question": "Сколько игроков в команде в Доте?",
+    "answer": "пять",
+    "category": "dota2"
+  },
+  {
+    "question": "Что такое Dota Plus?",
+    "answer": "подписка",
+    "category": "dota2"
+  },
+  {
+    "question": "Самый популярный стример по Доте в СНГ?",
+    "answer": "никс",
+    "category": "dota2",
+    "aliases": [
+      "nix",
+      "stray",
+      "папич"
+    ]
+  },
+  {
+    "question": "Мемная фраза Папича?",
+    "answer": "впизду",
+    "category": "игры",
+    "aliases": [
+      "черканул",
+      "даун"
+    ]
+  },
+  {
+    "question": "Игра где надо строить базу и крипов, предшественник Доты?",
+    "answer": "warcraft",
+    "category": "игры"
+  }
 ]

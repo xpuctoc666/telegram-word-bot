@@ -86,19 +86,23 @@ def _extract_json(text: str) -> dict | None:
 # === Генераторы ===
 
 def generate_question(category: str = "общее") -> dict:
+    from question_filter import is_too_easy
     prompts = {
-        "dota2": "Придумай вопрос про Dota 2 для викторины. Формат JSON: {\"question\": \"...?\", \"answer\": \"одно слово\", \"category\": \"dota2\"}",
-        "игры": "Придумай вопрос про видеоигры для викторины. Формат JSON: {\"question\": \"...?\", \"answer\": \"одно слово\", \"category\": \"игры\"}",
-        "кино": "Придумай вопрос про кино. JSON: {\"question\": \"?\", \"answer\": \"одно слово\", \"category\": \"кино\"}",
+        "dota2": "Придумай вопрос про Dota 2 для викторины. Формат JSON: {\"question\": \"...?\", \"answer\": \"одно слово\", \"category\": \"dota2\"} Вопрос должен требовать подумать, не слишком легкий, ответ не должен быть в вопросе, минимум 4 буквы.",
+        "игры": "Придумай вопрос про видеоигры для викторины. Формат JSON: {\"question\": \"...?\", \"answer\": \"одно слово\", \"category\": \"игры\"} Не делай вопросов типа 'ARK как расшифровывается? ответ арк' или 'Что такое GG?'",
+        "кино": "Придумай вопрос про кино. JSON: {\"question\": \"?\", \"answer\": \"одно слово\", \"category\": \"кино\"} Вопрос интересный, не очевидный.",
     }
     prompt = prompts.get(category, f"Придумай вопрос категории {category} для чат-викторины. JSON: {{\"question\": \"...\", \"answer\": \"одно слово\", \"category\": \"{category}\"}}")
-    prompt += " Ответ 1-2 слова, вопрос интересный. Только JSON."
-    text = ai_generate(prompt)
-    j = _extract_json(text) if text else None
-    if j and "question" in j and "answer" in j:
-        j["category"]=category
-        return j
-    # фоллбек из файлов
+    prompt += " Ответ 1-2 слова, 4-15 букв, вопрос интересный, не слишком легкий, ответ не должен содержаться в вопросе. Только JSON."
+
+    for attempt in range(5):
+        text = ai_generate(prompt)
+        j = _extract_json(text) if text else None
+        if j and "question" in j and "answer" in j:
+            if not is_too_easy(j["question"], j["answer"]):
+                j["category"]=category
+                return j
+    # фоллбек из файлов с фильтром
     try:
         paths = {
             "dota2": config.DOTA_QUESTIONS_PATH,
@@ -109,14 +113,19 @@ def generate_question(category: str = "общее") -> dict:
         p = paths.get(category, config.QUESTIONS_FULL_PATH)
         with open(p, "r", encoding="utf-8") as f:
             qs = json.load(f)
-            return random.choice(qs)
+            # фильтруем легкие
+            qs = [q for q in qs if not is_too_easy(q.get("question",""), q.get("answer",""))]
+            if qs:
+                q = random.choice([x for x in qs if x.get("category")==category] or qs)
+                if not is_too_easy(q["question"], q["answer"]):
+                    return q
     except:
         pass
     fallback = {
-        "dota2": {"question": "Герой с крюком из Доты?", "answer": "пудж", "category": "dota2"},
-        "игры": {"question": "Компания создавшая Доту 2?", "answer": "valve", "category": "игры"},
+        "dota2": {"question": "Герой с крюком который кричит Свежее мясо?", "answer": "пудж", "category": "dota2"},
+        "игры": {"question": "Компания создавшая Доту 2 и CS:GO?", "answer": "valve", "category": "игры"},
     }
-    return fallback.get(category, {"question": "Столица Франции?", "answer": "париж", "category": category})
+    return fallback.get(category, {"question": "Столица Франции город любви?", "answer": "париж", "category": category})
 
 def generate_game_question() -> dict:
     return generate_question("игры")

@@ -33,6 +33,7 @@ from games.base import mask_word
 from ai_generator import generate_question
 from horoscope import generate_funny_horoscope_for_user, build_morning_horoscope_message
 from tts_generator import text_to_speech_file, cleanup_file
+from question_filter import is_too_easy
 
 logging.basicConfig(level=logging.INFO, format='%(asctime)s %(levelname)s %(message)s')
 logger = logging.getLogger(__name__)
@@ -574,10 +575,13 @@ def build_new_game(chat_id: int, forced_type: str = None, attempt: int = 0):
         category = game_instance.category
         start_text = game_instance.start_text()
 
-    # Анти-повтор: если такой вопрос/ответ уже был в последние 80 игр этого чата — регенерим
+    # Анти-повтор и анти-легкость: если такой вопрос/ответ уже был или слишком легкий — регенерим
     if attempt < 12 and question_text and answer:
-        if database.is_recent_duplicate(chat_id, question_text, answer):
-            logger.info(f"Duplicate detected game={gtype} ans={answer} q={question_text[:40]} in chat {chat_id}, retry {attempt}")
+        if database.is_recent_duplicate(chat_id, question_text, answer) or is_too_easy(question_text, answer):
+            if is_too_easy(question_text, answer):
+                logger.info(f"Too easy detected q={question_text[:40]} ans={answer}, retry {attempt}")
+            else:
+                logger.info(f"Duplicate detected game={gtype} ans={answer} q={question_text[:40]} in chat {chat_id}, retry {attempt}")
             return build_new_game(chat_id, forced_type, attempt+1)
 
     database.save_game(chat_id, gtype, question_text, answer, category, None, extra_data)
