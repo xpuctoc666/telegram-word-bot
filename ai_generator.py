@@ -176,32 +176,55 @@ def generate_dota_replica_puzzle() -> dict:
         return {"name":"pudge","localized":"Пудж","replicas":["Свежее мясо!"],"role":"Танк","emoji_puzzle":"🥩🪝","image_prompt":"pudge"}
 
 def generate_movie_poster_data() -> dict:
-    prompt = """Придумай фильм для игры 'угадай по AI постеру' JSON: {"answer": "Титаник", "hint": "корабль, любовь, айсберг", "genre": "драма", "year": "1997", "poster_prompt": "huge ship sinking, romantic couple, iceberg, movie poster style"} Только JSON."""
+    prompt = (
+        "Придумай фильм для игры 'угадай по AI постеру'. "
+        "Нужно: answer (название), hint (категория/жанр без названия, например 'катастрофа в океане' НЕ пиши название в hint), "
+        "genre, year, poster_prompt (детальный промпт для постера: 'huge ocean liner iceberg romantic, no text, no title, dramatic, cinematic, 4k'). "
+        "Важно: hint и poster_prompt не должны содержать название фильма. "
+        "JSON: {\"answer\": \"Титаник\", \"hint\": \"катастрофа в океане\", \"genre\": \"драма\", \"year\": \"1997\", \"poster_prompt\": \"huge ship sinking, romantic couple silhouette, iceberg, dramatic, no text\"} Только JSON."
+    )
     text = ai_generate(prompt)
     j = _extract_json(text) if text else None
     if j and "answer" in j:
-        j.setdefault("hint","фильм")
-        j.setdefault("poster_prompt", f"movie poster {j['answer']}")
+        # Убираем название из hint если AI вставил
+        ans = j["answer"].lower()
+        if ans in j.get("hint","").lower():
+            j["hint"] = f"жанр {j.get('genre','')} {j.get('year','')}"
+        j.setdefault("poster_prompt", f"movie poster {j['answer']}, cinematic, no text")
         return j
-    return {"answer":"Титаник","hint":"корабль айсберг любовь","genre":"драма","year":"1997","poster_prompt":"movie poster titanic ship iceberg couple"}
+    return {"answer":"Титаник","hint":"катастрофа в океане, любовь","genre":"драма","year":"1997","poster_prompt":"huge ocean liner iceberg romantic dramatic movie poster, no text, no title"}
 
 def generate_movie_music_data() -> dict:
-    prompt = """Придумай фильм для игры 'угадай по саундтреку' JSON: {"answer": "Интерстеллар", "hint": "космос, орган, Ханс Циммер", "quote": "Мы должны выходить за пределы", "music_desc": "мелодия на органе, космос, эпик"} Только JSON."""
+    prompt = """Придумай фильм для игры 'угадай по саундтреку' JSON: {"answer": "Интерстеллар", "hint": "космос, орган, Ханс Циммер", "quote": "Мы должны выходить за пределы", "music_desc": "мелодия на органе, космос, эпик"} Важно: hint без названия фильма. Только JSON."""
     text = ai_generate(prompt)
     j = _extract_json(text) if text else None
     if j and "answer" in j:
+        ans = j["answer"].lower()
+        if ans in j.get("hint","").lower():
+            j["hint"] = j.get("genre","космос")
         return j
     return {"answer":"Интерстеллар","hint":"космос, Циммер, орган","quote":"Любовь — единственное, что трансцендирует время","music_desc":"органная эпичная музыка"}
 
 def generate_item_data(game: str = "dota") -> dict:
-    prompt = f"""Придумай предмет из {game} для игры угадай по иконке JSON: {{"answer": "Blink Dagger", "localized": "Блинк", "hint": "прыжок, 15 сек кд", "cost": "2250", "icon_prompt": "dota 2 blink dagger icon blue dagger"}} Только JSON."""
+    prompt = (
+        f"Придумай предмет из {game} для игры угадай по иконке. "
+        f"Поля: answer (англ), localized (рус), hint (эффект без названия предмета, НЕ пиши название в hint! Например для блинк — 'резкий рывок вперед' а не 'телепорт блинк'), "
+        f"cost, icon_prompt (детальный: 'dota 2 item icon, [item], flat UI icon, centered, black background, no character, no hero, no person, no face, no creature, high detail, no text, no watermark, game inventory style'). "
+        f"JSON: {{\"answer\": \"Blink Dagger\", \"localized\": \"Блинк\", \"hint\": \"резкий рывок вперед\", \"cost\": \"2250\", \"icon_prompt\": \"dota 2 blink dagger item icon\"}} Только JSON, hint без названия."
+    )
     text = ai_generate(prompt)
     j = _extract_json(text) if text else None
     if j and "answer" in j:
+        ans = j["answer"].lower()
+        loc = j.get("localized","").lower()
+        hint = j.get("hint","")
+        # чистим hint от названия
+        if ans in hint.lower() or (len(loc)>=4 and loc in hint.lower()):
+            j["hint"] = "дает мобильность, любим инициаторами"
         j.setdefault("localized", j["answer"])
-        j.setdefault("icon_prompt", f"{game} {j['answer']} icon")
+        j.setdefault("icon_prompt", f"{game} {j['answer']} item icon")
         return j
-    return {"answer":"Blink Dagger","localized":"Блинк","hint":"телепорт на 1200","cost":"2250","icon_prompt":"dota 2 blink dagger icon"}
+    return {"answer":"Blink Dagger","localized":"Блинк","hint":"резкий рывок вперед","cost":"2250","icon_prompt":"dota 2 blink dagger item icon"}
 
 def generate_true_false() -> dict:
     prompt = (

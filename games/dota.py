@@ -13,7 +13,7 @@ except:
             HEROES = json.load(f)
     except:
         HEROES = [
-            {"name":"pudge","localized":"Пудж","emoji_puzzle":"🥩🪝","replicas":["Свежее мясо!"],"image_prompt":"pudge"}
+            {"name":"pudge","localized":"Пудж","emoji_puzzle":"🥩🪝","replicas":["Свежее мясо!"],"image_prompt":"pudge dota 2 hero"}
         ]
 
 def pick_hero():
@@ -23,37 +23,34 @@ class DotaEmojiGame:
     def __init__(self, hero=None):
         self.hero = hero or pick_hero()
         self.answer = self.hero["localized"].lower()
-        self.aliases = [self.hero["name"].lower(), self.hero["localized"].lower()] + [r.lower() for r in self.hero.get("replicas",[])][:1]
+        self.aliases = [self.hero["name"].lower(), self.hero["localized"].lower()]
         self.emojis = self.hero.get("emoji_puzzle","🤷")
         self.hint = self.hero.get("emoji_hint","Герой Доты")
         self.attempts = 0
-        self.image_url = f"https://image.pollinations.ai/prompt/{self.hero.get('image_prompt','dota 2 hero')}?width=512&height=512&nologo=true"
+        self.hints_used = 0
 
     def start_text(self):
         return (
-            f"🎮 <b>УГАДАЙ ГЕРОЯ ДОТЫ ПО ЭМОДЗИ</b> 🧩\n\n"
+            f"🎮 <b>ГЕРОЙ ДОТЫ ПО ЭМОДЗИ</b>\n\n"
             f"{self.emojis}\n\n"
-            f"Подсказка: {self.hint}\n"
-            f"Роль: {self.hero.get('role','')}\n\n"
-            f"Пиши имя героя в чат!"
+            f"Угадай героя! Эмодзи намекают на способности."
         )
+
+    def get_hint(self):
+        self.hints_used+=1
+        if self.hints_used==1:
+            return f"💡 Роль: {self.hero.get('role','')}"
+        return f"💡 Первая буква {self.hero['localized'][0].upper()}, {len(self.hero['localized'])} букв"
 
     def check_guess(self, text: str):
         t = text.lower().strip()
         self.attempts += 1
-        # проверка по всем алиасам
-        possible = [self.hero["name"].lower(), self.hero["localized"].lower(), self.hero["name"], self.hero["localized"]]
-        # также без пробелов
+        possible = [self.hero["name"].lower(), self.hero["localized"].lower()]
         for p in possible:
-            if p in t or t in p:
+            if len(p)>=3 and (p in t or t in p):
                 return True, f"🎉 Это <b>{self.hero['localized']} ({self.hero['name']})</b>! {self.emojis}"
-        
-        # проверка по частям имени
-        if len(t) >= 3 and (t in self.hero["localized"].lower() or self.hero["localized"].lower() in t):
-            return True, f"🎉 Да! {self.hero['localized']}!"
-        
         if self.attempts % 3 == 0:
-            return False, f"Подсказка: начинается на <b>{self.hero['localized'][0].upper()}</b>, {len(self.hero['localized'])} букв"
+            return False, self.get_hint()
         return False, None
 
 class DotaReplicaGame:
@@ -63,24 +60,26 @@ class DotaReplicaGame:
         replicas = self.hero.get("replicas", ["Свежее мясо!"])
         self.replica = random.choice(replicas)
         self.attempts = 0
+        self.hints_used = 0
 
     def start_text(self):
         return (
-            f"🔊 <b>УГАДАЙ ГЕРОЯ ПО ФРАЗЕ</b>\n\n"
+            f"🔊 <b>ГЕРОЙ ПО ФРАЗЕ</b>\n\n"
             f"💬 \"<i>{self.replica}</i>\"\n\n"
-            f"Какой герой это говорит в Доте 2?\n"
-            f"Пиши в чат!"
+            f"Какой герой это говорит?"
         )
+
+    def get_hint(self):
+        self.hints_used+=1
+        return f"💡 Роль: {self.hero.get('role','')}, на {self.answer[0].upper()}..."
 
     def check_guess(self, text: str):
         t = text.lower().strip()
         self.attempts += 1
         if self.hero["name"].lower() in t or self.hero["localized"].lower() in t:
-            return True, f"🎉 Правильно! Это <b>{self.hero['localized']}</b> говорит: \"{self.replica}\""
-        if t == self.hero["localized"].lower()[:3]: # короткое
-            pass
-        if self.attempts % 2 == 0:
-            return False, f"Не угадали. Подсказка: роль {self.hero.get('role','')}"
+            return True, f"🎉 Правильно! Это <b>{self.hero['localized']}</b>: \"{self.replica}\""
+        if self.attempts % 3 == 0:
+            return False, self.get_hint()
         return False, None
 
 class DotaImageGame:
@@ -89,20 +88,26 @@ class DotaImageGame:
         self.answer = self.hero["localized"].lower()
         self.attempts = 0
         self.hints_used = 0
-        self.image_url = f"https://image.pollinations.ai/prompt/{self.hero.get('image_prompt','dota 2 hero')} cartoon game art?width=512&height=512&nologo=true&seed={random.randint(1,9999)}"
+        # Глубокий промпт: герой, без текста, без иконок предметов, только персонаж
+        base = self.hero.get('image_prompt','dota 2 hero')
+        detailed = (
+            f"{base}, "
+            f"dota 2 hero portrait, game character art, highly detailed, "
+            f"centered hero only, no item, no icon, no text, no watermark, "
+            f"dark background, cinematic lighting, 4k"
+        )
+        self.image_url = f"https://image.pollinations.ai/prompt/{detailed}?width=512&height=768&nologo=true&enhance=true&seed={random.randint(1,999999)}"
 
     def start_text(self):
         return (
-            f"🖼️ <b>УГАДАЙ ГЕРОЯ ПО КАРТИНКЕ</b>\n\n"
-            f"Я сгенерировал картинку героя через нейронку (бесплатно, Pollinations).\n"
-            f"Угадай кто это! Картинка ниже 👇\n"
-            f"Подсказка: {self.hero.get('role','')}\n"
-            f"Очки: 15 база, +5 за <10с"
+            f"🖼️ <b>ГЕРОЙ ПО АРТУ</b>\n\n"
+            f"Нейросеть нарисовала героя Доты. Кто это?\n"
+            f"Картинка ниже 👇"
         )
 
     def get_hint(self):
         self.hints_used+=1
-        return f"Подсказка: роль {self.hero.get('role','')}, на {self.answer[0].upper()}..."
+        return f"💡 Роль: {self.hero.get('role','')}, на {self.hero['localized'][0].upper()}..."
 
     def check_guess(self, text: str):
         t = text.lower().strip()
@@ -125,29 +130,26 @@ class DotaVoiceGame:
 
     def start_text(self):
         return (
-            f"🎙️ <b>УГАДАЙ ГЕРОЯ ПО ГОЛОСУ</b>\n\n"
+            f"🎙️ <b>ГЕРОЙ ПО ГОЛОСУ</b>\n\n"
             f"Сейчас пришлю голосовое с репликой героя!\n"
-            f"Слушай и угадывай.\n"
-            f"Текст реплики скрыт, но голос подскажет.\n"
-            f"Подсказка: {self.hero.get('role','')}"
+            f"Слушай и угадывай."
         )
 
     def get_hint(self):
         self.hints_used+=1
-        return f"Подсказка: {self.replica[:2]}... роль {self.hero.get('role','')}, на {self.answer[0].upper()}"
+        return f"💡 Роль: {self.hero.get('role','')}, фраза начинается на {self.replica[0]}..."
 
     def check_guess(self, text: str):
         t = text.lower().strip()
         self.attempts += 1
         if self.hero["name"].lower() in t or self.hero["localized"].lower() in t:
-            return True, f"🎉 Да! Это <b>{self.hero['localized']}</b> говорит: \"{self.replica}\""
-        if self.attempts % 2 == 0:
+            return True, f"🎉 Да! Это <b>{self.hero['localized']}</b>: \"{self.replica}\""
+        if self.attempts % 3 == 0:
             return False, self.get_hint()
         return False, None
 
 class DotaItemGame:
     def __init__(self, hero=None):
-        # Для совместимости, используем item.py логику
         from .item import DotaItemGame as ItemGame
         self._inner = ItemGame()
         self.hero = {"localized": self._inner.answer, "name": self._inner.answer_en}
