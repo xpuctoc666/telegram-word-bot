@@ -226,7 +226,7 @@ def reconstruct_game(row):
         return game
     return None
 
-def build_new_game(chat_id: int, forced_type: str = None):
+def build_new_game(chat_id: int, forced_type: str = None, attempt: int = 0):
     chat = database.get_chat(chat_id)
     mode = chat["game_mode"] if chat else "auto"
     gtype = forced_type or get_today_game_type(mode)
@@ -239,6 +239,90 @@ def build_new_game(chat_id: int, forced_type: str = None):
     use_ai = random.random() < 0.7
 
     if gtype in ["quiz","dota_quiz","game_quiz","hangman"]:
+        # Пытаемся уникальную, до 10 попыток
+        for _ in range(10):
+            if gtype == "dota_quiz":
+                try:
+                    with open(config.DOTA_QUESTIONS_PATH, "r", encoding="utf-8") as f:
+                        qs = json.load(f)
+                    # фильтруем уже использованные
+                    recent = database.get_recent_answers(chat_id, 80)
+                    pool = [q for q in qs if q["answer"].lower() not in recent]
+                    if not pool:
+                        pool = qs
+                    qobj = random.choice(pool)
+                    game_instance = QuizGame(qobj)
+                    question_text = game_instance.question
+                    answer = game_instance.answer
+                    category = "dota2"
+                    start_text = f"🎮 <b>DOTA 2 ВИКТОРИНА</b>\n{game_instance.start_text()}\n\n{get_game_rules_text(gtype)}"
+                except:
+                    q = QuizGame.pick_random("dota2")
+                    game_instance = QuizGame(q)
+                    question_text = game_instance.question
+                    answer = game_instance.answer
+                    category = "dota2"
+                    start_text = f"🎮 <b>DOTA 2</b>\n{game_instance.start_text()}"
+            elif gtype == "game_quiz":
+                try:
+                    with open(config.GAME_QUESTIONS_PATH, "r", encoding="utf-8") as f:
+                        qs = json.load(f)
+                    recent = database.get_recent_answers(chat_id, 80)
+                    pool = [q for q in qs if q["answer"].lower() not in recent]
+                    if not pool:
+                        pool = qs
+                    qobj = random.choice(pool)
+                    game_instance = QuizGame(qobj)
+                    question_text = game_instance.question
+                    answer = game_instance.answer
+                    category = "игры"
+                    start_text = f"🎮 <b>ИГРОВАЯ ВИКТОРИНА</b>\n{game_instance.start_text()}\n\n{get_game_rules_text(gtype)}"
+                except:
+                    q = QuizGame.pick_random("игры")
+                    game_instance = QuizGame(q)
+                    question_text = game_instance.question
+                    answer = game_instance.answer
+                    category = "игры"
+                    start_text = f"🎮 {game_instance.start_text()}"
+            else:
+                if use_ai:
+                    try:
+                        cat_choice = random.choice(["общее","география","кино","dota2","игры","наука"])
+                        ai_q = generate_question(cat_choice)
+                        # проверка на дубль
+                        if not database.is_recent_duplicate(chat_id, ai_q["question"], ai_q["answer"]):
+                            game_instance = QuizGame(ai_q)
+                            question_text = game_instance.question
+                            answer = game_instance.answer
+                            category = game_instance.category
+                            start_text = f"{game_instance.start_text()}\n\n{get_game_rules_text('quiz')}"
+                            break
+                    except Exception as e:
+                        logger.error(f"AI quiz fail {e}")
+                # фоллбек с проверкой дублей
+                recent = database.get_recent_answers(chat_id, 80)
+                for _t in range(15):
+                    q = QuizGame.pick_random()
+                    if q["answer"].lower() not in recent:
+                        game_instance = QuizGame(q)
+                        question_text = game_instance.question
+                        answer = game_instance.answer
+                        category = game_instance.category
+                        start_text = game_instance.start_text()
+                        break
+                else:
+                    q = QuizGame.pick_random()
+                    game_instance = QuizGame(q)
+                    question_text = game_instance.question
+                    answer = game_instance.answer
+                    category = game_instance.category
+                    start_text = game_instance.start_text()
+            # если дошли и вопрос не дубликат — выходим из внешнего цикла попыток
+            if question_text and not database.is_recent_duplicate(chat_id, question_text, answer):
+                break
+        else:
+            # если после 10 попыток все равно дубликат, берем как есть
+            pass
         if gtype == "dota_quiz":
             try:
                 with open(config.DOTA_QUESTIONS_PATH, "r", encoding="utf-8") as f:
@@ -490,7 +574,14 @@ def build_new_game(chat_id: int, forced_type: str = None):
         category = game_instance.category
         start_text = game_instance.start_text()
 
+    # Анти-повтор: если такой вопрос/ответ уже был в последние 80 игр этого чата — регенерим
+    if attempt < 12 and question_text and answer:
+        if database.is_recent_duplicate(chat_id, question_text, answer):
+            logger.info(f"Duplicate detected game={gtype} ans={answer} q={question_text[:40]} in chat {chat_id}, retry {attempt}")
+            return build_new_game(chat_id, forced_type, attempt+1)
+
     database.save_game(chat_id, gtype, question_text, answer, category, None, extra_data)
+    database.add_recent_question(chat_id, question_text, answer, gtype)
     return gtype, start_text, answer, extra_data
 
 # === Команды (только инфо, без запуска игр) ===

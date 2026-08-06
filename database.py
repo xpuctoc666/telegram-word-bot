@@ -94,6 +94,16 @@ def init_db():
         likes INTEGER DEFAULT 0,
         dislikes INTEGER DEFAULT 0
     )""")
+    cur.execute("""
+    CREATE TABLE IF NOT EXISTS recent_questions (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        chat_id INTEGER,
+        question TEXT,
+        answer TEXT,
+        game_type TEXT,
+        used_at TEXT
+    )""")
+    cur.execute("CREATE INDEX IF NOT EXISTS idx_recent_chat ON recent_questions(chat_id, used_at)")
     conn.commit()
     conn.close()
 
@@ -327,3 +337,49 @@ def mark_horoscope_sent(chat_id: int, date_str: str):
     cur.execute("INSERT OR REPLACE INTO horoscope_log (chat_id, date, sent) VALUES (?, ?, 1)", (chat_id, date_str))
     conn.commit()
     conn.close()
+
+# === Анти-повтор вопросов ===
+def add_recent_question(chat_id: int, question: str, answer: str, game_type: str):
+    conn = get_conn()
+    cur = conn.cursor()
+    cur.execute("INSERT INTO recent_questions (chat_id, question, answer, game_type, used_at) VALUES (?, ?, ?, ?, ?)",
+                (chat_id, question[:500], answer.lower()[:200], game_type, datetime.now().isoformat()))
+    # Чистим старые — оставляем последние 100 на чат
+    cur.execute("""
+        DELETE FROM recent_questions WHERE id NOT IN (
+            SELECT id FROM recent_questions WHERE chat_id=? ORDER BY used_at DESC LIMIT 100
+        ) AND chat_id=?
+    """, (chat_id, chat_id))
+    conn.commit()
+    conn.close()
+
+def get_recent_answers(chat_id: int, limit: int = 50) -> set:
+    conn = get_conn()
+    cur = conn.cursor()
+    cur.execute("SELECT answer FROM recent_questions WHERE chat_id=? ORDER BY used_at DESC LIMIT ?", (chat_id, limit))
+    rows = cur.fetchall()
+    conn.close()
+    return set(r["answer"].lower() for r in rows)
+
+def get_recent_questions(chat_id: int, limit: int = 50) -> set:
+    conn = get_conn()
+    cur = conn.cursor()
+    cur.execute("SELECT question FROM recent_questions WHERE chat_id=? ORDER BY used_at DESC LIMIT ?", (chat_id, limit))
+    rows = cur.fetchall()
+    conn.close()
+    return set(r["question"][:200].lower() for r in rows)
+
+def is_recent_duplicate(chat_id: int, question: str, answer: str, check_answer_only: bool = True) -> bool:
+    recent_answers = get_recent_answers(chat_id, 80)
+    recent_q = get_recent_questions(chat_id, 80)
+    ans_lower = answer.lower().strip()
+    q_lower = question[:200].lower().strip()
+    if ans_lower in recent_answers:
+        return True
+    if not check_answer_only and q_lower in recent_q:
+        return True
+    # Проверка по эмодзи — если такой же набор эмодзи уже был
+    # question для emoji — это сами эмодзи, их тоже проверяем
+    if q_lower and q_lower in recent_q:
+        return True
+    return False

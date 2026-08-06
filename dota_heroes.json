@@ -5,8 +5,18 @@
     "role": "Танк, Инициатор",
     "emoji_puzzle": "🥩🪝😋",
     "emoji_hint": "Толстяк с крюком, любит мясо",
-    "replicas": ["Свежее мясо!", "Fresh meat!", "Крюк!", "Ты меня зацепил!"],
-    "abilities": ["Meat Hook", "Rot", "Flesh Heap", "Dismember"],
+    "replicas": [
+      "Свежее мясо!",
+      "Fresh meat!",
+      "Крюк!",
+      "Ты меня зацепил!"
+    ],
+    "abilities": [
+      "Meat Hook",
+      "Rot",
+      "Flesh Heap",
+      "Dismember"
+    ],
     "image_prompt": "dota 2 pudge fat butcher with meat hook cartoon style"
   },
   {
@@ -15,8 +25,17 @@
     "role": "Керри, Мид",
     "emoji_puzzle": "🧙‍♂️🔥❄️⚡️",
     "emoji_hint": "Маг с 10 заклинаниями",
-    "replicas": ["Что ж, начнем!", "Пришла пора магии!", "Ты лишь пешка!"],
-    "abilities": ["Quas", "Wex", "Exort", "Invoke"],
+    "replicas": [
+      "Что ж, начнем!",
+      "Пришла пора магии!",
+      "Ты лишь пешка!"
+    ],
+    "abilities": [
+      "Quas",
+      "Wex",
+      "Exort",
+      "Invoke"
+    ],
     "image_prompt": "dota 2 invoker old mage with many spells"
   },
   {
@@ -25,8 +44,17 @@
     "role": "Саппорт",
     "emoji_puzzle": "❄️👩‍🦰💎",
     "emoji_hint": "Ледяная девочка",
-    "replicas": ["Охладись!", "Замерзни!", "Ледяной привет!"],
-    "abilities": ["Crystal Nova", "Frostbite", "Arcane Aura", "Freezing Field"],
+    "replicas": [
+      "Охладись!",
+      "Замерзни!",
+      "Ледяной привет!"
+    ],
+    "abilities": [
+      "Crystal Nova",
+      "Frostbite",
+      "Arcane Aura",
+      "Freezing Field"
+    ],
     "image_prompt": "dota 2 crystal maiden ice girl blue dress"
   },
   {
@@ -35,8 +63,17 @@
     "role": "Керри",
     "emoji_puzzle": "🗡️😷🌪️",
     "emoji_hint": "В маске, крутится",
-    "replicas": ["Настал мой час!", "Клинок решает все!", "Я неудержим!"],
-    "abilities": ["Blade Fury", "Healing Ward", "Blade Dance", "Omnislash"],
+    "replicas": [
+      "Настал мой час!",
+      "Клинок решает все!",
+      "Я неудержим!"
+    ],
+    "abilities": [
+      "Blade Fury",
+      "Healing Ward",
+      "Blade Dance",
+      "Omnislash"
+    ],
     "image_prompt": "dota 2 juggernaut masked swordsman spinning"
   },
   {
@@ -45,8 +82,17 @@
     "role": "Керри",
     "emoji_puzzle": "🔫👴🎯",
     "emoji_hint": "Старый гном с ружьем",
-    "replicas": ["Цель в прицеле!", "Попадание!", "Один выстрел - один труп!"],
-    "abilities": ["Shrapnel", "Headshot", "Take Aim", "Assassinate"],
+    "replicas": [
+      "Цель в прицеле!",
+      "Попадание!",
+      "Один выстрел - один труп!"
+    ],
+    "abilities": [
+      "Shrapnel",
+      "Headshot",
+      "Take Aim",
+      "Assassinate"
+    ],
     "image_prompt": "dota 2 sniper old dwarf with rifle"
   },
   {
@@ -55,8 +101,17 @@
     "role": "Мид, Саппорт",
     "emoji_puzzle": "🔥👩‍🦰💥",
     "emoji_hint": "Огненная девушка",
-    "replicas": ["Сгори дотла!", "Огонь!", "Жарко?"],
-    "abilities": ["Dragon Slave", "Light Strike Array", "Fiery Soul", "Laguna Blade"],
+    "replicas": [
+      "Сгори дотла!",
+      "Огонь!",
+      "Жарко?"
+    ],
+    "abilities": [
+      "Dragon Slave",
+      "Light Strike Array",
+      "Fiery Soul",
+      "Laguna Blade"
+    ],
     "image_prompt": "dota 2 lina fire girl with flame"
   },
   {
@@ -65,8 +120,17 @@
     "role": "Саппорт",
     "emoji_puzzle": "🧙‍♂️🔄💚",
     "emoji_hint": "Ворует заклинания",
-    "replicas": ["Это теперь мое!", "Спасибо за заклинание!", "Твоя сила - моя сила!"],
-    "abilities": ["Telekinesis", "Fade Bolt", "Null Field", "Spell Steal"],
+    "replicas": [
+      "Это теперь мое!",
+      "Спасибо за заклинание!",
+      "Твоя сила - моя сила!"
+    ],
+    "abilities": [
+      "Telekinesis",
+      "Fade Bolt",
+      "Null Field",
+      "Spell Steal"
+    ],
     "image_prompt": "dota 2 rubick green mage stealing spell"
   },
   {
@@ -75,8 +139,17 @@
     "role": "Танк, Инициатор",
     "emoji_puzzle": "🪓😡📢",
     "emoji_hint": "Кричит и рубит",
-    "replicas": ["Сразись со мной!", "Акс рубит!", "Топор!"],
-    "abilities": ["Berserker's Call", "Battle Hunger", "Counter Helix", "Culling Blade"],
+    "replicas": [
+      "Сразись со мной!",
+      "Акс рубит!",
+      "Топор!"
+    ],
+    "abilities": [
+      "Berserker's Call",
+      "Battle Hunger",
+      "Counter Helix",
+      "Culling Blade"
+    ],
     "image_prompt": "dota 2 axe red orc with axe shouting"
   },
   {
@@ -85,8 +158,17 @@
     "role": "Керри",
     "emoji_puzzle": "🏹❄️👩",
     "emoji_hint": "Лучница, молчит",
-    "replicas": ["Тишина!", "Стрела в цель!", "Замолчи!"],
-    "abilities": ["Frost Arrows", "Gust", "Multishot", "Marksmanship"],
+    "replicas": [
+      "Тишина!",
+      "Стрела в цель!",
+      "Замолчи!"
+    ],
+    "abilities": [
+      "Frost Arrows",
+      "Gust",
+      "Multishot",
+      "Marksmanship"
+    ],
     "image_prompt": "dota 2 drow ranger ice archer girl"
   },
   {
@@ -95,8 +177,17 @@
     "role": "Мид, Керри",
     "emoji_puzzle": "👿👻💀",
     "emoji_hint": "Собирает души",
-    "replicas": ["Душа! Еще души!", "Я соберу ваши души!", "Тени!"],
-    "abilities": ["Shadowraze", "Necromastery", "Presence", "Requiem"],
+    "replicas": [
+      "Душа! Еще души!",
+      "Я соберу ваши души!",
+      "Тени!"
+    ],
+    "abilities": [
+      "Shadowraze",
+      "Necromastery",
+      "Presence",
+      "Requiem"
+    ],
     "image_prompt": "dota 2 shadow fiend demon with souls"
   },
   {
@@ -105,8 +196,13 @@
     "role": "Мид",
     "emoji_puzzle": "😈🔥😱",
     "emoji_hint": "То же что Shadow Fiend",
-    "replicas": ["Души!", "Requiem!"],
-    "abilities": ["Shadowraze"],
+    "replicas": [
+      "Души!",
+      "Requiem!"
+    ],
+    "abilities": [
+      "Shadowraze"
+    ],
     "image_prompt": "dota 2 shadow fiend dark"
   },
   {
@@ -115,8 +211,17 @@
     "role": "Саппорт, Инициатор",
     "emoji_puzzle": "🌍💥🐂",
     "emoji_hint": "Трясет землю",
-    "replicas": ["Земля дрожит!", "Сотрясение!", "Тотем!"],
-    "abilities": ["Fissure", "Enchant Totem", "Aftershock", "Echo Slam"],
+    "replicas": [
+      "Земля дрожит!",
+      "Сотрясение!",
+      "Тотем!"
+    ],
+    "abilities": [
+      "Fissure",
+      "Enchant Totem",
+      "Aftershock",
+      "Echo Slam"
+    ],
     "image_prompt": "dota 2 earthshaker cow with totem"
   },
   {
@@ -125,8 +230,17 @@
     "role": "Керри",
     "emoji_puzzle": "🗡️👩‍🦰💨",
     "emoji_hint": "Крит с кинжалами",
-    "replicas": ["Крит!", "Невидимая смерть!", "Удар!"],
-    "abilities": ["Stifling Dagger", "Phantom Strike", "Blur", "Coup de Grace"],
+    "replicas": [
+      "Крит!",
+      "Невидимая смерть!",
+      "Удар!"
+    ],
+    "abilities": [
+      "Stifling Dagger",
+      "Phantom Strike",
+      "Blur",
+      "Coup de Grace"
+    ],
     "image_prompt": "dota 2 phantom assassin female blur dagger"
   },
   {
@@ -135,8 +249,17 @@
     "role": "Мид, Саппорт",
     "emoji_puzzle": "⚡️🧔‍♂️☁️",
     "emoji_hint": "Бог грома",
-    "replicas": ["Разряд!", "Молния!", "Зевс гневается!"],
-    "abilities": ["Arc Lightning", "Lightning Bolt", "Heavenly Jump", "Thundergod's Wrath"],
+    "replicas": [
+      "Разряд!",
+      "Молния!",
+      "Зевс гневается!"
+    ],
+    "abilities": [
+      "Arc Lightning",
+      "Lightning Bolt",
+      "Heavenly Jump",
+      "Thundergod's Wrath"
+    ],
     "image_prompt": "dota 2 zeus god of thunder with lightning"
   },
   {
@@ -145,8 +268,17 @@
     "role": "Саппорт",
     "emoji_puzzle": "💣🤓💥",
     "emoji_hint": "Взрывные гномы",
-    "replicas": ["Бомба!", "Бабах!", "Взрываем!"],
-    "abilities": ["Proximity Mines", "Blast Off!", "Reactive Tazer", "Remote Mines"],
+    "replicas": [
+      "Бомба!",
+      "Бабах!",
+      "Взрываем!"
+    ],
+    "abilities": [
+      "Proximity Mines",
+      "Blast Off!",
+      "Reactive Tazer",
+      "Remote Mines"
+    ],
     "image_prompt": "dota 2 techies bomb goblins"
   },
   {
@@ -155,8 +287,16 @@
     "role": "Саппорт, Мид",
     "emoji_puzzle": "💨🏹🌪️",
     "emoji_hint": "Ветер и стрелы",
-    "replicas": ["Ветер на моей стороне!", "Стрела ветра!"],
-    "abilities": ["Shackleshot", "Powershot", "Windrun", "Focus Fire"],
+    "replicas": [
+      "Ветер на моей стороне!",
+      "Стрела ветра!"
+    ],
+    "abilities": [
+      "Shackleshot",
+      "Powershot",
+      "Windrun",
+      "Focus Fire"
+    ],
     "image_prompt": "dota 2 windranger wind archer"
   },
   {
@@ -165,8 +305,17 @@
     "role": "Танк",
     "emoji_puzzle": "🪨👶➡️👹",
     "emoji_hint": "Камень который растет",
-    "replicas": ["Камень!", "Тини растет!", "Бросаю!"],
-    "abilities": ["Avalanche", "Toss", "Tree Grab", "Grow"],
+    "replicas": [
+      "Камень!",
+      "Тини растет!",
+      "Бросаю!"
+    ],
+    "abilities": [
+      "Avalanche",
+      "Toss",
+      "Tree Grab",
+      "Grow"
+    ],
     "image_prompt": "dota 2 tiny stone giant"
   },
   {
@@ -175,8 +324,17 @@
     "role": "Керри",
     "emoji_puzzle": "🐟🔪🌑",
     "emoji_hint": "Рыба-убийца",
-    "replicas": ["Я рыба-кошмар!", "Тьма!", "Прыжок!"],
-    "abilities": ["Dark Pact", "Pounce", "Essence Shift", "Shadow Dance"],
+    "replicas": [
+      "Я рыба-кошмар!",
+      "Тьма!",
+      "Прыжок!"
+    ],
+    "abilities": [
+      "Dark Pact",
+      "Pounce",
+      "Essence Shift",
+      "Shadow Dance"
+    ],
     "image_prompt": "dota 2 slark fish assassin dark"
   },
   {
@@ -185,8 +343,17 @@
     "role": "Мид",
     "emoji_puzzle": "👑😈😫",
     "emoji_hint": "Королева боли",
-    "replicas": ["Боль!", "Страдай!", "Кричи!"],
-    "abilities": ["Shadow Strike", "Blink", "Scream of Pain", "Sonic Wave"],
+    "replicas": [
+      "Боль!",
+      "Страдай!",
+      "Кричи!"
+    ],
+    "abilities": [
+      "Shadow Strike",
+      "Blink",
+      "Scream of Pain",
+      "Sonic Wave"
+    ],
     "image_prompt": "dota 2 queen of pain demon queen"
   },
   {
@@ -195,8 +362,615 @@
     "role": "Мид",
     "emoji_puzzle": "🤖🔧♻️",
     "emoji_hint": "Перезаряжает всё",
-    "replicas": ["Перезарядка!", "Машины!", "Технологии!"],
-    "abilities": ["Laser", "Heat-Seeking Missile", "Defense Matrix", "Rearm"],
+    "replicas": [
+      "Перезарядка!",
+      "Машины!",
+      "Технологии!"
+    ],
+    "abilities": [
+      "Laser",
+      "Heat-Seeking Missile",
+      "Defense Matrix",
+      "Rearm"
+    ],
     "image_prompt": "dota 2 tinker goblin with machines"
+  },
+  {
+    "name": "antimage",
+    "localized": "Антимаг",
+    "role": "Керри",
+    "emoji_puzzle": "🔮❌🧙‍♂️",
+    "emoji_hint": "Жжет ману",
+    "replicas": [
+      "Магия — слабость!",
+      "Нет магии!"
+    ],
+    "abilities": [
+      "Mana Break",
+      "Blink"
+    ],
+    "image_prompt": "dota 2 anti mage bald warrior with blades"
+  },
+  {
+    "name": "abaddon",
+    "localized": "Абаддон",
+    "role": "Саппорт, Танк",
+    "emoji_puzzle": "🛡️💀🐴",
+    "emoji_hint": "Щит и лошадь",
+    "replicas": [
+      "Я защищу!",
+      "Тьма"
+    ],
+    "abilities": [
+      "Mist Coil"
+    ],
+    "image_prompt": "dota 2 abaddon dark knight"
+  },
+  {
+    "name": "alchemist",
+    "localized": "Алхимик",
+    "role": "Керри",
+    "emoji_puzzle": "🧪💰👨‍🔬",
+    "emoji_hint": "Варит и фармит",
+    "replicas": [
+      "Золото!",
+      "Химия!"
+    ],
+    "abilities": [
+      "Acid Spray"
+    ],
+    "image_prompt": "dota 2 alchemist goblin with potion"
+  },
+  {
+    "name": "arc_warden",
+    "localized": "Арк Варден",
+    "role": "Керри",
+    "emoji_puzzle": "⚡️👥🌀",
+    "emoji_hint": "Клон из молнии",
+    "replicas": [
+      "Я и есть Буря!"
+    ],
+    "abilities": [
+      "Flux"
+    ],
+    "image_prompt": "dota 2 arc warden electric clone"
+  },
+  {
+    "name": "bane",
+    "localized": "Бейн",
+    "role": "Саппорт",
+    "emoji_puzzle": "😴👁️💤",
+    "emoji_hint": "Усыпляет",
+    "replicas": [
+      "Спи!",
+      "Кошмар!"
+    ],
+    "abilities": [
+      " Nightmare"
+    ],
+    "image_prompt": "dota 2 bane nightmare demon"
+  },
+  {
+    "name": "beastmaster",
+    "localized": "Бистмастер",
+    "role": "Инициатор",
+    "emoji_puzzle": "🐗🦅🪓",
+    "emoji_hint": "Звери и топор",
+    "replicas": [
+      "Вперед, звери!"
+    ],
+    "abilities": [
+      "Wild Axes"
+    ],
+    "image_prompt": "dota 2 beastmaster with boar and hawk"
+  },
+  {
+    "name": "bloodseeker",
+    "localized": "Бладсикер",
+    "role": "Керри",
+    "emoji_puzzle": "🩸👃🏃",
+    "emoji_hint": "Чует кровь",
+    "replicas": [
+      "Кровь!",
+      "Я чую!"
+    ],
+    "abilities": [
+      "Blood Rite"
+    ],
+    "image_prompt": "dota 2 bloodseeker bloody assassin"
+  },
+  {
+    "name": "bounty_hunter",
+    "localized": "Баунти Хантер",
+    "role": "Саппорт",
+    "emoji_puzzle": "💰👁️🗡️",
+    "emoji_hint": "Трекает золото",
+    "replicas": [
+      "Золото мое!",
+      "Отслежен!"
+    ],
+    "abilities": [
+      "Track"
+    ],
+    "image_prompt": "dota 2 bounty hunter with blades"
+  },
+  {
+    "name": "brewmaster",
+    "localized": "Брюмастер",
+    "role": "Танк",
+    "emoji_puzzle": "🍺🐼🥋",
+    "emoji_hint": "Пьяный панда",
+    "replicas": [
+      "Выпьем!",
+      "Панда!"
+    ],
+    "abilities": [
+      "Drunken Brawler"
+    ],
+    "image_prompt": "dota 2 brewmaster panda drunk"
+  },
+  {
+    "name": "bristleback",
+    "localized": "Бристлбек",
+    "role": "Танк",
+    "emoji_puzzle": "🐗💦🧹",
+    "emoji_hint": "Сопли и иголки",
+    "replicas": [
+      "Сопли!",
+      "Не повернусь!"
+    ],
+    "abilities": [
+      "Quill Spray"
+    ],
+    "image_prompt": "dota 2 bristleback spiky boar"
+  },
+  {
+    "name": "broodmother",
+    "localized": "Бруда",
+    "role": "Керри",
+    "emoji_puzzle": "🕷️🕸️👩",
+    "emoji_hint": "Паучиха",
+    "replicas": [
+      "Мои детки!",
+      "Сеть!"
+    ],
+    "abilities": [
+      "Spin Web"
+    ],
+    "image_prompt": "dota 2 broodmother spider woman"
+  },
+  {
+    "name": "centaur",
+    "localized": "Кентавр",
+    "role": "Танк",
+    "emoji_puzzle": "🐴🪓💥",
+    "emoji_hint": "Топот",
+    "replicas": [
+      "Топот!",
+      "Сотрясение!"
+    ],
+    "abilities": [
+      "Hoof Stomp"
+    ],
+    "image_prompt": "dota 2 centaur horse warrior"
+  },
+  {
+    "name": "chaos_knight",
+    "localized": "Хаос Найт",
+    "role": "Керри",
+    "emoji_puzzle": "🐴🎲⚔️",
+    "emoji_hint": "Рандом рыцарь",
+    "replicas": [
+      "Хаос!",
+      "Случай!"
+    ],
+    "abilities": [
+      "Chaos Bolt"
+    ],
+    "image_prompt": "dota 2 chaos knight horse random"
+  },
+  {
+    "name": "clockwerk",
+    "localized": "Клокверк",
+    "role": "Инициатор",
+    "emoji_puzzle": "🤖⚙️🔋",
+    "emoji_hint": "Робот с когами",
+    "replicas": [
+      "Коги!",
+      "Батарея!"
+    ],
+    "abilities": [
+      "Power Cogs"
+    ],
+    "image_prompt": "dota 2 clockwerk robot with cogs"
+  },
+  {
+    "name": "dazzle",
+    "localized": "Даззл",
+    "role": "Саппорт",
+    "emoji_puzzle": "💜✝️🛡️",
+    "emoji_hint": "Хил и крест",
+    "replicas": [
+      "Исцеление!",
+      "Могила!"
+    ],
+    "abilities": [
+      "Shadow Wave"
+    ],
+    "image_prompt": "dota 2 dazzle purple witch doctor"
+  },
+  {
+    "name": "death_prophet",
+    "localized": "Дез Профет",
+    "role": "Мид",
+    "emoji_puzzle": "👻👩‍🦳🌀",
+    "emoji_hint": "Призраки молчат",
+    "replicas": [
+      "Тишина!",
+      "Духи!"
+    ],
+    "abilities": [
+      "Exorcism"
+    ],
+    "image_prompt": "dota 2 death prophet ghost queen"
+  },
+  {
+    "name": "doom",
+    "localized": "Дум",
+    "role": "Танк",
+    "emoji_puzzle": "😈🔥👊",
+    "emoji_hint": "Адский удар",
+    "replicas": [
+      "Doom!",
+      "Гори!"
+    ],
+    "abilities": [
+      "Doom"
+    ],
+    "image_prompt": "dota 2 doom fire demon"
+  },
+  {
+    "name": "dragon_knight",
+    "localized": "Драгон Найт",
+    "role": "Танк, Керри",
+    "emoji_puzzle": "🐉🛡️⚔️",
+    "emoji_hint": "Дракон рыцарь",
+    "replicas": [
+      "Я дракон!",
+      "Огонь!"
+    ],
+    "abilities": [
+      "Breathe Fire"
+    ],
+    "image_prompt": "dota 2 dragon knight with dragon"
+  },
+  {
+    "name": "ember_spirit",
+    "localized": "Эмбер Спирит",
+    "role": "Мид",
+    "emoji_puzzle": "🔥👊💨",
+    "emoji_hint": "Огненный кулак",
+    "replicas": [
+      "Огонь!",
+      "Ремнант!"
+    ],
+    "abilities": [
+      "Searing Chains"
+    ],
+    "image_prompt": "dota 2 ember spirit fire warrior"
+  },
+  {
+    "name": "faceless_void",
+    "localized": "Войд",
+    "role": "Керри",
+    "emoji_puzzle": "⏳🕳️👽",
+    "emoji_hint": "Время и пустота",
+    "replicas": [
+      "Время!",
+      "Хроносфера!"
+    ],
+    "abilities": [
+      "Chronosphere"
+    ],
+    "image_prompt": "dota 2 faceless void time assassin"
+  },
+  {
+    "name": "gyrocopter",
+    "localized": "Гирокоптер",
+    "role": "Керри",
+    "emoji_puzzle": "🚁💣🔫",
+    "emoji_hint": "Вертолет",
+    "replicas": [
+      "Ракеты!",
+      "Бомбы!"
+    ],
+    "abilities": [
+      "Rocket Barrage"
+    ],
+    "image_prompt": "dota 2 gyrocopter helicopter dwarf"
+  },
+  {
+    "name": "huskar",
+    "localized": "Хускар",
+    "role": "Керри",
+    "emoji_puzzle": "🔥🩸🔪",
+    "emoji_hint": "На лоу хп силен",
+    "replicas": [
+      "Жертва!",
+      "Кровь!"
+    ],
+    "abilities": [
+      "Burning Spear"
+    ],
+    "image_prompt": "dota 2 huskar burning spear warrior"
+  },
+  {
+    "name": "io",
+    "localized": "Ио",
+    "role": "Саппорт",
+    "emoji_puzzle": "⚪🔗💫",
+    "emoji_hint": "Шарик связи",
+    "replicas": [
+      "Связь!",
+      "Тетер!"
+    ],
+    "abilities": [
+      "Tether"
+    ],
+    "image_prompt": "dota 2 io wisp ball"
+  },
+  {
+    "name": "kunkka",
+    "localized": "Кунка",
+    "role": "Мид",
+    "emoji_puzzle": "🚢⚔️🌊",
+    "emoji_hint": "Адмирал с кораблем",
+    "replicas": [
+      "Корабль!",
+      "Тайдбрингер!"
+    ],
+    "abilities": [
+      "Ghostship"
+    ],
+    "image_prompt": "dota 2 kunkka pirate admiral with ship"
+  },
+  {
+    "name": "legion_commander",
+    "localized": "Легионка",
+    "role": "Керри",
+    "emoji_puzzle": "⚔️👩‍✈️🗡️",
+    "emoji_hint": "Дуэль",
+    "replicas": [
+      "Дуэль!",
+      "Победа!"
+    ],
+    "abilities": [
+      "Duel"
+    ],
+    "image_prompt": "dota 2 legion commander female warrior duel"
+  },
+  {
+    "name": "leshrac",
+    "localized": "Лешрак",
+    "role": "Мид",
+    "emoji_puzzle": "👹⚡️💥",
+    "emoji_hint": "Демон молний",
+    "replicas": [
+      "Молнии!",
+      "Взрыв!"
+    ],
+    "abilities": [
+      "Lightning Storm"
+    ],
+    "image_prompt": "dota 2 leshrac demon lightning"
+  },
+  {
+    "name": "lich",
+    "localized": "Лич",
+    "role": "Саппорт",
+    "emoji_puzzle": "❄️💀🧊",
+    "emoji_hint": "Ледяной лич",
+    "replicas": [
+      "Холод!",
+      "Цепь!"
+    ],
+    "abilities": [
+      "Frost Blast"
+    ],
+    "image_prompt": "dota 2 lich ice skeleton"
+  },
+  {
+    "name": "lion",
+    "localized": "Лион",
+    "role": "Саппорт",
+    "emoji_puzzle": "🦁👋💥",
+    "emoji_hint": "Палец смерти",
+    "replicas": [
+      "Палец!",
+      "Хекс!"
+    ],
+    "abilities": [
+      "Finger of Death"
+    ],
+    "image_prompt": "dota 2 lion demon with finger"
+  },
+  {
+    "name": "luna",
+    "localized": "Луна",
+    "role": "Керри",
+    "emoji_puzzle": "🌙🐺🌟",
+    "emoji_hint": "Лунная всадница",
+    "replicas": [
+      "Луна!",
+      "Затмение!"
+    ],
+    "abilities": [
+      "Eclipse"
+    ],
+    "image_prompt": "dota 2 luna moon rider"
+  },
+  {
+    "name": "magnus",
+    "localized": "Магнус",
+    "role": "Инициатор",
+    "emoji_puzzle": "🐂🌪️� Horn",
+    "emoji_hint": "Рога и волна",
+    "replicas": [
+      "Рога!",
+      "Столкновение!"
+    ],
+    "abilities": [
+      "Reverse Polarity"
+    ],
+    "image_prompt": "dota 2 magnus bull with horn"
+  },
+  {
+    "name": "medusa",
+    "localized": "Медуза",
+    "role": "Керри",
+    "emoji_puzzle": "🐍👩👁️",
+    "emoji_hint": "Змеиный взгляд",
+    "replicas": [
+      "Камень!",
+      "Змеи!"
+    ],
+    "abilities": [
+      "Stone Gaze"
+    ],
+    "image_prompt": "dota 2 medusa snake hair"
+  },
+  {
+    "name": "mirana",
+    "localized": "Мирана",
+    "role": "Саппорт",
+    "emoji_puzzle": "🌙🏹🐯",
+    "emoji_hint": "Луна и стрела",
+    "replicas": [
+      "Стрела!",
+      "Луна!"
+    ],
+    "abilities": [
+      "Sacred Arrow"
+    ],
+    "image_prompt": "dota 2 mirana moon archer with tiger"
+  },
+  {
+    "name": "morphling",
+    "localized": "Морф",
+    "role": "Керри",
+    "emoji_puzzle": "💧👤🌊",
+    "emoji_hint": "Вода меняет форму",
+    "replicas": [
+      "Волна!",
+      "Морф!"
+    ],
+    "abilities": [
+      "Waveform"
+    ],
+    "image_prompt": "dota 2 morphling water elemental"
+  },
+  {
+    "name": "naga_siren",
+    "localized": "Нага",
+    "role": "Керри",
+    "emoji_puzzle": "🧜‍♀️🎵💤",
+    "emoji_hint": "Песня сирены",
+    "replicas": [
+      "Сон!",
+      "Сеть!"
+    ],
+    "abilities": [
+      "Song of the Siren"
+    ],
+    "image_prompt": "dota 2 naga siren mermaid"
+  },
+  {
+    "name": "nevermore2",
+    "localized": "Невермор",
+    "role": "Мид",
+    "emoji_puzzle": "😈🎶💀",
+    "emoji_hint": "Реквием",
+    "replicas": [
+      "Requiem!"
+    ],
+    "abilities": [
+      "Requiem"
+    ],
+    "image_prompt": "dota 2 nevermore shadow fiend requiem"
+  },
+  {
+    "name": "nyx_assassin",
+    "localized": "Никс",
+    "role": "Саппорт",
+    "emoji_puzzle": "🐛🔪💥",
+    "emoji_hint": "Жук убийца",
+    "replicas": [
+      "Шипы!",
+      "Манаберн!"
+    ],
+    "abilities": [
+      "Vendetta"
+    ],
+    "image_prompt": "dota 2 nyx assassin beetle"
+  },
+  {
+    "name": "ogre_magi",
+    "localized": "Огр",
+    "role": "Саппорт",
+    "emoji_puzzle": "👹👹🔥",
+    "emoji_hint": "Две головы",
+    "replicas": [
+      "Огра!",
+      "Мультикаст!"
+    ],
+    "abilities": [
+      "Fireblast"
+    ],
+    "image_prompt": "dota 2 ogre magi two heads"
+  },
+  {
+    "name": "omniknight",
+    "localized": "Омник",
+    "role": "Саппорт",
+    "emoji_puzzle": "⚔️✝️🛡️",
+    "emoji_hint": "Крестоносец хил",
+    "replicas": [
+      "Исцеление!",
+      "Ангел!"
+    ],
+    "abilities": [
+      "Purification"
+    ],
+    "image_prompt": "dota 2 omniknight crusader"
+  },
+  {
+    "name": "pangolier",
+    "localized": "Пангольер",
+    "role": "Керри",
+    "emoji_puzzle": "🦔🗡️💨",
+    "emoji_hint": "Броненосец катится",
+    "replicas": [
+      "Качусь!",
+      "Удар!"
+    ],
+    "abilities": [
+      "Swashbuckle"
+    ],
+    "image_prompt": "dota 2 pangolier armadillo swordsman"
+  },
+  {
+    "name": "phantom_lancer",
+    "localized": "Фантом Лансер",
+    "role": "Керри",
+    "emoji_puzzle": "🔱👥👥",
+    "emoji_hint": "Иллюзии копья",
+    "replicas": [
+      "Копье!",
+      "Иллюзии!"
+    ],
+    "abilities": [
+      "Spirit Lance"
+    ],
+    "image_prompt": "dota 2 phantom lancer with illusions"
   }
 ]

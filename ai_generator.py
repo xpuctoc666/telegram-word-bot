@@ -124,21 +124,58 @@ def generate_game_question() -> dict:
 def generate_emoji_puzzle(category: str = "фильмы") -> dict:
     prompts = {
         "фильмы": "Придумай загадку 'угадай фильм по эмодзи' JSON: {\"emojis\": \"🦁👑\", \"answer\": \"король лев\", \"hint\": \"мульт про льва\", \"category\": \"кино\"}",
-        "игры": "Придумай загадку 'угадай видеоигру по эмодзи' JSON: {\"emojis\": \"🧱⛏️\", \"answer\": \"майнкрафт\", \"hint\": \"песочница\", \"category\": \"игры\"}",
+        "игры": "Придумай загадку 'угадай видеоигру по эмодзи' JSON: {\"emojis\": \"🧱⛏️\", \"answer\": \"майнкрафт\", \"hint\": \"песочница\", \"category\": \"игры\"} Используй разные игры, не только майнкрафт.",
         "dota": "Придумай загадку 'угадай героя Dota 2 по эмодзи' JSON: {\"emojis\": \"🥩🪝\", \"answer\": \"Пудж\", \"hint\": \"толстяк\", \"category\": \"dota2\"}",
     }
-    prompt = prompts.get(category, prompts["фильмы"]) + " 2-4 эмодзи, известный. Только JSON."
+    prompt = prompts.get(category, prompts["фильмы"]) + " 2-4 эмодзи, известный, не повторяйся. Только JSON."
     text = ai_generate(prompt)
     j = _extract_json(text) if text else None
     if j and "emojis" in j and "answer" in j:
         return j
-    # фоллбек
+    # фоллбек — большие пулы чтобы не было дублей 🧱⛏️
     fallbacks = {
-        "фильмы": {"emojis":"🦁👑","answer":"король лев","hint":"мульт"},
-        "игры": {"emojis":"🧱⛏️","answer":"майнкрафт","hint":"кубы"},
-        "dota": {"emojis":"🥩🪝","answer":"Пудж","hint":"мясо"},
+        "фильмы": [
+            {"emojis":"🦁👑","answer":"король лев","hint":"мульт про льва"},
+            {"emojis":"🚢❄️💔","answer":"титаник","hint":"корабль айсберг"},
+            {"emojis":"🧙‍♂️⚡👓","answer":"гарри поттер","hint":"мальчик волшебник"},
+            {"emojis":"🕷️🧑","answer":"человек паук","hint":"супергерой"},
+            {"emojis":"💍🌋👁️","answer":"властелин колец","hint":"кольцо"},
+            {"emojis":"🚗💨🏁","answer":"форсаж","hint":"тачки"},
+            {"emojis":"🦖🏝️","answer":"парк юрского периода","hint":"динозавры"},
+            {"emojis":"👻🚫","answer":"охотники за привидениями","hint":"кто вызывать?"},
+            {"emojis":"🧊👩❄️","answer":"холодное сердце","hint":"отпусти"},
+            {"emojis":"⭐⚔️🚀","answer":"звездные войны","hint":"сила"},
+        ],
+        "игры": [
+            {"emojis":"🧱⛏️","answer":"майнкрафт","hint":"кубы"},
+            {"emojis":"🐦🔫","answer":"angry birds","hint":"злые птицы"},
+            {"emojis":"🔵🦔💨","answer":"соник","hint":"еж синий"},
+            {"emojis":"🍄👨‍🔧🏰","answer":"марио","hint":"водопроводчик"},
+            {"emojis":"⚔️🧝‍♂️🗡️","answer":"ведьмак","hint":"геральт"},
+            {"emojis":"🔫🐔🍳","answer":"cs go","hint":"шутер"},
+            {"emojis":"🏰👑⚔️","answer":"clash of clans","hint":"кланы"},
+            {"emojis":"🚗⚽","answer":"rocket league","hint":"футбол на тачках"},
+            {"emojis":"🧟🔫🌆","answer":"left 4 dead","hint":"зомби"},
+            {"emojis":"👨‍🚀🌕🎬","answer":"among us","hint":"предатель"},
+            {"emojis":"🪓🌲🏚️","answer":"dota 2","hint":"моба"},
+            {"emojis":"🎣🐟🌊","answer":"fishing simulator","hint":"рыбалка"},
+            {"emojis":"🏎️💨🌃","answer":"need for speed","hint":"гонки"},
+            {"emojis":"🧙‍♂️📖💍","answer":"skyrim","hint":"драконы"},
+            {"emojis":"👾🛸","answer":"space invaders","hint":"ретро"},
+        ],
+        "dota": [
+            {"emojis":"🥩🪝","answer":"Пудж","hint":"мясо"},
+            {"emojis":"🧙‍♂️🔥❄️⚡️","answer":"Инвокер","hint":"10 заклинаний"},
+            {"emojis":"❄️👩💎","answer":"Кристал Мейден","hint":"лед"},
+            {"emojis":"🗡️😷🌪️","answer":"Джаггернаут","hint":"крутится"},
+            {"emojis":"🔫👴🎯","answer":"Снайпер","hint":"дед с ружьем"},
+            {"emojis":"🌍💥🐂","answer":"Эршейкер","hint":"трясет землю"},
+            {"emojis":"⚡️🧔☁️","answer":"Зевс","hint":"бог грома"},
+            {"emojis":"💣🤓💥","answer":"Течис","hint":"бабахает"},
+        ],
     }
-    return fallbacks.get(category, fallbacks["фильмы"])
+    pool = fallbacks.get(category, fallbacks["фильмы"])
+    return random.choice(pool)
 
 def generate_emoji_movie_puzzle() -> dict:
     return generate_emoji_puzzle("фильмы")
