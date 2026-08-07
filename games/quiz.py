@@ -1,7 +1,7 @@
 import json
 import random
 import os
-from .base import mask_word, reveal_random_letter
+from .base import mask_word, reveal_random_letter, normalize_text, is_russian_text, is_single_word
 
 QUESTIONS = []
 def load_questions():
@@ -26,7 +26,6 @@ def load_questions():
                         all_q.extend(data)
         except:
             pass
-    # дедуп
     seen=set()
     uniq=[]
     for q in all_q:
@@ -34,8 +33,16 @@ def load_questions():
         if key in seen:
             continue
         seen.add(key)
+        # Фильтр: только русские ответы
+        ans = q.get("answer","").lower()
+        # если ответ содержит латиницу — скипаем для русского квиза
+        import re
+        if re.search(r'[a-z]', ans) and not re.search(r'[а-яё]', ans):
+            # чисто английский ответ — пропускаем для русского квиза, но оставляем для других? Для квиза только русские
+            if q.get("category") in ["общее","география","кино","наука","еда","история","спорт"]:
+                continue
         uniq.append(q)
-    QUESTIONS = uniq if uniq else [{"question": "Столица Франции?", "answer": "париж", "category": "география"}]
+    QUESTIONS = uniq if uniq else [{"question": "Столица Франции город любви?", "answer": "париж", "category": "география"}]
     return QUESTIONS
 
 load_questions()
@@ -43,7 +50,7 @@ load_questions()
 class QuizGame:
     def __init__(self, question_obj, revealed=None):
         self.question = question_obj["question"]
-        self.answer = question_obj["answer"].lower().strip()
+        self.answer = normalize_text(question_obj["answer"])
         self.category = question_obj.get("category", "общее")
         self.hint = question_obj.get("hint", "")
         self.revealed = revealed if revealed is not None else []
@@ -59,21 +66,25 @@ class QuizGame:
         text += f"Слово: <code>{masked}</code> ({len(self.answer)} букв)\n"
         if self.hint:
             text += f"💡 Подсказка: {self.hint}\n"
-        text += "\nПишите ответ в чат! За каждое сообщение без правильного ответа откроется буква."
+        text += "\nПишите ответ одним словом на русском! Точка в конце игнорируется."
         return text
 
     def check_guess(self, text: str):
-        t = text.lower().strip()
+        # Нормализация: убираем точку и пробелы
+        t = normalize_text(text)
         self.attempts += 1
-        # поддержка алиасов
-        aliases = [self.answer]
-        # если в вопросе есть aliases поле? пока нет, но для dota
-        if self.answer in t or t == self.answer:
+        if not t:
+            return False, None
+        # Требуем русский
+        if not is_russian_text(t):
+            return False, None
+        # Требуем одно слово и длина как у ответа
+        if not is_single_word(t):
+            return False, None
+        if len(t) != len(self.answer):
+            return False, None
+        if t == self.answer:
             return True, f"Правильно! Ответ: <b>{self.answer.upper()}</b>"
-        # проверка алиасов через вхождение
-        for alias in aliases:
-            if alias in t:
-                return True, f"Правильно! Ответ: <b>{self.answer.upper()}</b>"
         return False, None
 
     def on_wrong(self, reveal_count=1):

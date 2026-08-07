@@ -11,9 +11,8 @@ TIMEZONE = os.getenv("TIMEZONE", "Europe/Moscow")
 ACTIVE_FROM = int(os.getenv("ACTIVE_FROM", "8"))
 ACTIVE_TO = int(os.getenv("ACTIVE_TO", "23"))
 
-# Утреннее приветствие + гороскоп в 7:00 МСК
+# Утреннее приветствие в 7:00 МСК
 MORNING_TIME = os.getenv("MORNING_TIME", "07:00")
-HOROSCOPE_TIME = os.getenv("HOROSCOPE_TIME", "07:00")
 
 QUESTION_INTERVAL_MINUTES = int(os.getenv("QUESTION_INTERVAL_MINUTES", "60"))
 
@@ -95,12 +94,12 @@ OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "")
 OPENAI_MODEL = os.getenv("OPENAI_MODEL", "gpt-3.5-turbo")
 GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
 
-WEB_ADMIN_ENABLED = os.getenv("WEB_ADMIN_ENABLED", "true").lower() == "true"
+WEB_ADMIN_ENABLED = os.getenv("WEB_ADMIN_ENABLED", "false").lower() == "true"
 WEB_ADMIN_PORT = int(os.getenv("WEB_ADMIN_PORT", "8000"))
 WEB_ADMIN_TOKEN = os.getenv("WEB_ADMIN_TOKEN", "admin123")
 
 HOROSCOPE_ENABLED = os.getenv("HOROSCOPE_ENABLED", "true").lower() == "true"
-HOROSCOPE_TIME = os.getenv("HOROSCOPE_TIME", "07:00")
+HOROSCOPE_TIME = os.getenv("HOROSCOPE_TIME", "09:00")
 
 TTS_ENABLED = os.getenv("TTS_ENABLED", "true").lower() == "true"
 TTS_LANG = os.getenv("TTS_LANG", "ru")

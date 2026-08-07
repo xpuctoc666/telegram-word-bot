@@ -1,5 +1,6 @@
 import random
 import json
+from .base import normalize_text
 from ai_generator import generate_true_false
 
 class TruthLieGame:
@@ -9,7 +10,7 @@ class TruthLieGame:
         self.statement = statement_obj["statement"]
         self.is_true = statement_obj["is_true"]
         self.explanation = statement_obj.get("explanation","")
-        self.votes = {"true": [], "false": []} # user_ids
+        self.votes = {"true": [], "false": []}
         self.attempts = 0
 
     def start_text(self):
@@ -19,25 +20,24 @@ class TruthLieGame:
             f"Голосуйте:\n"
             f"✅ Правда — пишите <code>правда</code>\n"
             f"❌ Ложь — пишите <code>ложь</code>\n\n"
-            f"Через минуту покажу результат!"
+            f"Через 2 минуты итоги! Пиши на русском, без точки."
         )
 
     def vote(self, text: str, user_id: int):
-        t = text.lower().strip()
-        true_words = ["правда","true","да","истина"]
-        false_words = ["ложь","брехня","нет","false","неправда"]
-        if any(w in t for w in true_words):
+        t = normalize_text(text)
+        true_words = ["правда","истина","да"]
+        false_words = ["ложь","неправда","нет","брехня"]
+        if any(w == t or w in t for w in true_words):
             if user_id not in self.votes["true"] and user_id not in self.votes["false"]:
                 self.votes["true"].append(user_id)
             return "voted"
-        if any(w in t for w in false_words):
+        if any(w == t or w in t for w in false_words):
             if user_id not in self.votes["true"] and user_id not in self.votes["false"]:
                 self.votes["false"].append(user_id)
             return "voted"
         return None
 
     def check_guess(self, text: str):
-        # Для совместимости, но голосование отдельно
         return False, None
 
     def result_text(self):
@@ -48,7 +48,7 @@ class TruthLieGame:
             f"📊 <b>Результат: {win_side.upper()}</b>!\n\n"
             f"{self.statement}\n"
             f"Объяснение: {self.explanation}\n\n"
-            f"Проголосовало за правду: {total_true}\n"
+            f"За правду: {total_true}\n"
             f"За ложь: {total_false}\n\n"
-            f"Победили те, кто выбрал {win_side}!"
+            f"Победили: {win_side}!"
         )

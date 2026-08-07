@@ -1,16 +1,12 @@
 import random
+from .base import normalize_text, is_russian_text, is_single_word
 from ai_generator import generate_alias_word
 
 class CrocodileGame:
-    """
-    Крокодил: бот генерирует картинку по слову через нейронку.
-    Глубокий промпт чтобы не было лишних людей/текста
-    """
     def __init__(self, word=None):
-        self.word = (word or generate_alias_word()).lower()
+        self.word = normalize_text(word or generate_alias_word())
         self.attempts = 0
         self.hints_used = 0
-        # Глубокий промпт — только предмет/слово, без палева
         prompt = (
             f"simple cute cartoon illustration of {self.word}, "
             f"for guessing game, white background, "
@@ -22,21 +18,25 @@ class CrocodileGame:
     def start_text(self):
         return (
             f"🐊 <b>КРОКОДИЛ</b>\n\n"
-            f"Нейросеть нарисовала загаданное слово. Что это?\n"
+            f"Нейросеть нарисовала слово. Что это?\n"
             f"Картинка ниже 👇\n"
-            f"Слово из {len(self.word)} букв"
+            f"Слово из {len(self.word)} букв, на русском, без точки!"
         )
 
     def get_hint(self):
         self.hints_used+=1
         if self.hints_used==1:
-            return f"💡 Подсказка: первая буква {self.word[0].upper()}, букв {len(self.word)}"
-        return f"💡 Подсказка: {self.word[0].upper()}...{self.word[-1]} ({len(self.word)} букв)"
+            return f"💡 Первая буква {self.word[0].upper()}, букв {len(self.word)}"
+        return f"💡 {self.word[0].upper()}...{self.word[-1]} ({len(self.word)} букв)"
 
     def check_guess(self, text: str):
-        t = text.lower().strip()
+        t = normalize_text(text)
+        if not t or not is_single_word(t) or not is_russian_text(t):
+            return False, None
+        if len(t) != len(self.word):
+            return False, None
         self.attempts += 1
-        if self.word in t or t == self.word:
+        if t == self.word:
             return True, f"🎉 Это было <b>{self.word.upper()}</b>!"
         if self.attempts % 4 == 0:
             return False, self.get_hint()

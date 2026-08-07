@@ -1,5 +1,5 @@
 import random
-from .base import scramble_word
+from .base import scramble_word, normalize_text, is_russian_text, is_single_word
 
 WORDS = []
 try:
@@ -17,21 +17,27 @@ class AnagramGame:
         self.answer = (answer or random.choice(WORDS)).lower()
         self.scrambled = scramble_word(self.answer)
         self.attempts = 0
+        self.hints_used = 0
 
     def start_text(self):
         return (
             f"🔀 АНАГРАММА ДНЯ 🔀\n\n"
             f"Расшифруйте слово:\n"
             f"<b><code>{self.scrambled.upper()}</code></b>\n\n"
-            f"Подсказка: {len(self.answer)} букв, первая буква '{self.answer[0].upper()}'\n"
-            f"Пишите ответы в чат!"
+            f"Подсказка: {len(self.answer)} букв, первая '{self.answer[0].upper()}'\n"
+            f"Пишите ОДНО слово на русском!"
         )
 
     def check_guess(self, text: str):
-        t = text.lower().strip()
+        t = normalize_text(text)
+        if not t or not is_single_word(t) or not is_russian_text(t):
+            return False, None
+        if len(t) != len(self.answer):
+            return False, None
         self.attempts += 1
-        if self.answer in t or t == self.answer:
-            return True, f"Верно! Было {self.scrambled.upper()} -> {self.answer.upper()}"
+        if t == self.answer:
+            return True, f"Верно! {self.scrambled.upper()} -> {self.answer.upper()}"
         if self.attempts % 5 == 0:
-            return False, f"Пока никто не угадал 😅 Напоминаю: <code>{self.scrambled.upper()}</code> ({len(self.answer)} букв)"
+            self.hints_used+=1
+            return False, f"Напоминаю: <code>{self.scrambled.upper()}</code> ({len(self.answer)} букв)"
         return False, None

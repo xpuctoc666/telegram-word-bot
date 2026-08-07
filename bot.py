@@ -1109,7 +1109,7 @@ async def hourly_job(context: ContextTypes.DEFAULT_TYPE):
         await send_new_game_to_chat(context, chat_id)
 
 async def morning_job(context: ContextTypes.DEFAULT_TYPE):
-    """7:00 приветствие с правилами сегодняшней игры"""
+    """7:00 МСК — только приветствие с правилами, без игры. Игры с 8:00"""
     now=datetime.now(tz)
     today_theme = get_today_theme()
     today_gtype = get_today_game_type()
@@ -1121,36 +1121,32 @@ async def morning_job(context: ContextTypes.DEFAULT_TYPE):
         try:
             text = (
                 f"☀️ <b>Доброе утро, {chat_row['title']}!</b> ☀️\n\n"
-                f"Я проснулся! Играю с {config.ACTIVE_FROM}:00 до {config.ACTIVE_TO}:00 каждый час.\n\n"
                 f"📅 <b>Сегодня тема: {today_theme.upper()}</b>\n"
                 f"Игры дня: {pool_text}\n\n"
-                f"🎮 <b>Сейчас будет: {today_gtype}</b>\n"
+                f"🎮 <b>Сегодня будет: {today_gtype} и другие</b>\n"
                 f"{rules}\n\n"
-                f"🏆 Очки: база {config.BASE_POINTS.get(today_gtype,10)}, +5 за ответ <10с, -2 за подсказку.\n"
+                f"🏆 Очки: база {config.BASE_POINTS.get(today_gtype,10)}, +5 за <10с, -2 за подсказку.\n"
                 f"🎯 Квест: 10 правильных за день = титул Чемпиона!\n\n"
-                f"Первая игра через пару минут! 👇"
+                f"Игры стартуют с {config.ACTIVE_FROM}:00 каждый час. Первая сегодня в {config.ACTIVE_FROM}:00! 👇\n"
+                f"🔮 Гороскоп сегодня в {config.HOROSCOPE_TIME}."
             )
             await context.bot.send_message(chat_id=chat_id, text=text, parse_mode=ParseMode.HTML)
-            # Сразу после приветствия кидаем игру, чтобы не ждать час
-            await send_new_game_to_chat(context, chat_id)
         except Exception as e:
             logger.error(f"Morning fail {chat_id}: {e}")
 
 async def startup_check_job(context: ContextTypes.DEFAULT_TYPE):
-    """Проверка при старте бота — если сейчас день и нет игры, сразу кидаем"""
+    """Проверка при старте — если нет игры и сейчас день, кидаем. Утром 7:00 только приветствие."""
     now=datetime.now(tz)
     logger.info(f"Startup check {now} active={is_active_hours()}")
-    if not is_active_hours():
-        logger.info("Startup check: night, skip")
-        return
+    today_str=date.today().isoformat()
+
     for chat_row in database.get_active_chats():
         chat_id=chat_row["chat_id"]
-        existing=database.get_game(chat_id)
-        if not existing:
-            logger.info(f"Startup check: no game in {chat_id}, sending")
-            try:
-                # Если утро (7-10) — шлем приветствие + игру, иначе просто игру
-                if 7 <= now.hour <= 10:
+        try:
+            # Если утро 7:xx и гороскоп не отправлен — отправляем утренний пост без игры
+            if now.hour == 7:
+                if not database.was_horoscope_sent(chat_id, today_str):
+                    # проверим был ли уже morning
                     today_theme = get_today_theme()
                     today_gtype = get_today_game_type()
                     rules = get_game_rules_text(today_gtype)
@@ -1162,16 +1158,23 @@ async def startup_check_job(context: ContextTypes.DEFAULT_TYPE):
                             f"☀️ <b>Доброе утро! Я перезапустился.</b>\n\n"
                             f"📅 Тема сегодня: <b>{today_theme.upper()}</b>\n"
                             f"Игры: {pool_text}\n"
-                            f"🎮 Сейчас: <b>{today_gtype}</b>\n{rules}\n\n"
-                            f"Первая игра 👇"
+                            f"🎮 Сегодня: <b>{today_gtype} и другие</b>\n{rules}\n\n"
+                            f"Игры стартуют с {config.ACTIVE_FROM}:00."
                         ),
                         parse_mode=ParseMode.HTML
                     )
-                await send_new_game_to_chat(context, chat_id)
-            except Exception as e:
-                logger.error(f"Startup check fail {chat_id}: {e}")
-        else:
-            logger.info(f"Startup check: game exists in {chat_id}: {existing['type']}")
+                continue  # в 7 часов игры не кидаем, только приветствие
+
+            # Если день (8-23) и нет игры — кидаем игру
+            if is_active_hours():
+                existing=database.get_game(chat_id)
+                if not existing:
+                    logger.info(f"Startup check: no game in {chat_id}, sending")
+                    await send_new_game_to_chat(context, chat_id)
+                else:
+                    logger.info(f"Startup check: game exists {chat_id}: {existing['type']}")
+        except Exception as e:
+            logger.error(f"Startup check fail {chat_id}: {e}")
 
 async def evening_job(context: ContextTypes.DEFAULT_TYPE):
     """23:00 - итоги дня + анонс завтра"""
@@ -1236,13 +1239,40 @@ async def truth_end_job(context: ContextTypes.DEFAULT_TYPE):
                         r=cur.fetchone()
                         conn.close()
                         if r:
-                            # очки за правда/ложь с бонусом скорости (все голосовали быстро)
                             points = calc_points("truth", 30, 0, 0)
                             database.add_score(chat_id, uid, r["username"] or "", r["first_name"] or "Игрок","truth",points)
                     await context.bot.send_message(chat_id=chat_id, text=truth_game.result_text(), parse_mode=ParseMode.HTML)
                     database.delete_game(chat_id)
             except Exception as e:
                 logger.error(f"Truth end fail {e}")
+
+async def chain_timeout_job(context: ContextTypes.DEFAULT_TYPE):
+    """Цепочка слов — таймер 15 минут. Если молчат 15 мин — закрываем и кидаем новую."""
+    now=datetime.now(tz)
+    timeout_min = 15
+    for chat_row in database.get_active_chats():
+        chat_id=chat_row["chat_id"]
+        game=database.get_game(chat_id)
+        if not game or game["type"]!="chain":
+            continue
+        try:
+            started=datetime.fromisoformat(game["started_at"])
+            if started.tzinfo is None:
+                started=tz.localize(started)
+            elapsed_min = (now - started).total_seconds() / 60
+            if elapsed_min >= timeout_min:
+                # Таймаут цепочки
+                extra=json.loads(game["extra_data"] or "{}")
+                last_word = extra.get("last_word","?")
+                await context.bot.send_message(
+                    chat_id=chat_id,
+                    text=f"⏰ Цепочка слов зависла на 15 мин! Последнее слово было <b>{last_word.upper()}</b>.\nЗапускаю новую игру!",
+                    parse_mode=ParseMode.HTML
+                )
+                database.delete_game(chat_id)
+                await send_new_game_to_chat(context, chat_id)
+        except Exception as e:
+            logger.error(f"Chain timeout fail {chat_id}: {e}")
 
 async def horoscope_job(context: ContextTypes.DEFAULT_TYPE):
     if not config.HOROSCOPE_ENABLED:
@@ -1334,22 +1364,19 @@ def main():
     jq.run_repeating(hourly_job, interval=config.QUESTION_INTERVAL_MINUTES*60, first=15)
     jq.run_repeating(truth_end_job, interval=60, first=30)
     jq.run_repeating(horoscope_job, interval=60, first=20)
+    jq.run_repeating(chain_timeout_job, interval=60, first=60)
     jq.run_once(startup_check_job, when=20, name="startup_check")
-    # Утреннее и вечернее с точными временами - проверяем каждую минуту
-    # В конфиге ACTIVE_FROM=7, ACTIVE_TO=23, но делаем отдельные джобы
-    # Для простоты - run_daily не всегда работает, делаем проверку по времени в hourly, но добавим отдельные
-    # Мы сделаем run_daily с временем
     try:
-        # Утренний в 7:00
-        jq.run_daily(morning_job, time=dtime(hour=config.ACTIVE_FROM, minute=0, tzinfo=tz), name="morning")
+        # Утреннее приветствие в 7:00 МСК (MORNING_TIME), гороскоп в HOROSCOPE_TIME (может быть 9:00)
+        morning_h = int(config.MORNING_TIME.split(":")[0])
+        morning_m = int(config.MORNING_TIME.split(":")[1])
+        jq.run_daily(morning_job, time=dtime(hour=morning_h, minute=morning_m, tzinfo=tz), name="morning")
         # Вечерний в 23:00
         jq.run_daily(evening_job, time=dtime(hour=config.ACTIVE_TO, minute=0, tzinfo=tz), name="evening")
     except Exception as e:
-        logger.error(f"run_daily fail {e}, fallback to hourly check")
-        # Фоллбек: утренний и вечерний будут внутри hourly_job, но добавим отдельные проверки
-        pass
+        logger.error(f"run_daily fail {e}")
 
-    print(f"Bot v4.1 started. Theme today {get_today_theme()}, game {get_today_game_type()}, interval {config.QUESTION_INTERVAL_MINUTES}m, AI {config.AI_PROVIDER}, TTS {config.TTS_ENABLED}")
+    print(f"Bot v4.2 started. Theme today {get_today_theme()}, game {get_today_game_type()}, interval {config.QUESTION_INTERVAL_MINUTES}m, AI {config.AI_PROVIDER}, TTS {config.TTS_ENABLED}")
     app.run_polling(allowed_updates=Update.ALL_TYPES)
 
 if __name__=="__main__":
