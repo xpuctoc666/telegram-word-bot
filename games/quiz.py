@@ -72,7 +72,6 @@ class QuizGame:
     def check_guess(self, text: str):
         # Нормализация: убираем точку и пробелы
         t = normalize_text(text)
-        self.attempts += 1
         if not t:
             return False, None
         # Требуем русский
@@ -83,6 +82,7 @@ class QuizGame:
             return False, None
         if len(t) != len(self.answer):
             return False, None
+        self.attempts += 1
         if t == self.answer:
             return True, f"Правильно! Ответ: <b>{self.answer.upper()}</b>"
         return False, None

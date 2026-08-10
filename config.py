@@ -4,44 +4,31 @@ from dotenv import load_dotenv
 load_dotenv()
 
 BOT_TOKEN = os.getenv("BOT_TOKEN") or "123456:TEST"
-# Твоя таймзона — Москва, чтобы 23:00 было 23:00 МСК, а не 00:00
 TIMEZONE = os.getenv("TIMEZONE", "Europe/Moscow")
 
-# Игры теперь с 8:00 до 23:00 МСК
 ACTIVE_FROM = int(os.getenv("ACTIVE_FROM", "8"))
 ACTIVE_TO = int(os.getenv("ACTIVE_TO", "23"))
-
-# Утреннее приветствие в 7:00 МСК
 MORNING_TIME = os.getenv("MORNING_TIME", "07:00")
 
 QUESTION_INTERVAL_MINUTES = int(os.getenv("QUESTION_INTERVAL_MINUTES", "60"))
 
-# Темы по дням — в КАЖДОМ дне теперь есть нейро-картинки
 DAILY_GAMES = {
-    0: "dota",   # Понедельник — Дота
-    1: "movie",  # Вторник — Кино
-    2: "quiz",   # Среда — Квиз
-    3: "game",   # Четверг — Игры
-    4: "wordle", # Пятница — Слова
-    5: "fun",    # Суббота — Фан
-    6: "mix"     # Воскресенье — Микс
+    0: "dota",
+    1: "movie",
+    2: "quiz",
+    3: "game",
+    4: "wordle",
+    5: "fun",
+    6: "mix"
 }
 
-# В каждом пуле обязательно есть что-то с нейросетью и картинками
 GAME_POOLS = {
-    # Понедельник — Дота: 4 из 6 с картинками/нейро
     "dota": ["dota_image", "dota_item", "dota_emoji", "dota_voice", "dota_replica", "dota_quiz"],
-    # Вторник — Кино: 2 постера + эмодзи + музыка
     "movie": ["movie_poster", "emoji_movie", "movie_music", "movie_quote"],
-    # Среда — Квиз: добавили нейропостер и крокодила с картинкой
     "quiz": ["quiz", "trivia", "truth", "movie_poster", "crocodile", "math"],
-    # Четверг — Игры: эмодзи игры + предмет + постер
     "game": ["emoji_game", "game_emoji_ai", "dota_item", "movie_poster", "game_quiz", "trivia"],
-    # Пятница — Слова: крокодил с картинкой + эмодзи
     "wordle": ["wordle", "anagram", "chain", "crocodile", "emoji_game"],
-    # Суббота — Фан: почти все с нейрой
     "fun": ["crocodile", "movie_poster", "dota_image", "alias", "emoji_movie", "truth"],
-    # Воскресенье — Микс всего (50% с картинками)
     "mix": ["quiz","wordle","dota_image","movie_poster","emoji_movie","emoji_game","dota_emoji","dota_item","dota_voice","crocodile","anagram","chain","truth","alias","math","dota_quiz","game_quiz"]
 }
 
@@ -64,18 +51,18 @@ GAME_RULES = {
     "chain": "⛓ <b>Цепочка</b>: арбуз → зебра → ...",
     "truth": "🤔 <b>Правда/Ложь</b>: голосуй кнопкой.",
     "alias": "🗣️ <b>Алиас</b>: ведущему шепчу слово, он объясняет без однокоренных.",
-    "crocodile": "🐊 <b>Крокодил</b>: нейросеть нарисовала загаданное слово. Угадай что на картинке! Без подсказок в тексте.",
-    "emoji_movie": "🎬 <b>Фильм по эмодзи</b>: нейронка зашифровала фильм в эмодзи. Думай образами!",
-    "emoji_game": "🎮 <b>Игра по эмодзи</b>: эмодзи-ребус про видеоигру.",
-    "game_emoji_ai": "🎮 <b>Игра по эмодзи</b>: AI придумывает ребус про игру.",
-    "dota_emoji": "🎮 <b>Герой Доты по эмодзи</b>: эмодзи намекают на способности героя.",
-    "dota_replica": "🔊 <b>Герой по фразе</b>: чья это реплика? Угадай героя.",
-    "dota_voice": "🎙️ <b>Герой по голосу</b>: слушай голосовое с репликой.",
-    "dota_image": "🖼️ <b>Герой по арту</b>: нейросеть нарисовала героя. Кто это?",
-    "dota_item": "🗡️ <b>Предмет по иконке</b>: нейросеть сгенерила иконку предмета. Угадай предмет!",
-    "movie_poster": "🖼️ <b>Фильм по постеру</b>: AI-постер без текста и названия. Угадай фильм по визуалу!",
-    "movie_music": "🎵 <b>Фильм по музыке</b>: описание саундтрека + голосовая цитата.",
-    "movie_quote": "💬 <b>Фильм по цитате</b>: угадай фильм по фразе.",
+    "crocodile": "🐊 <b>Крокодил</b>: нейросеть нарисовала слово. Угадай что на картинке!",
+    "emoji_movie": "🎬 <b>Фильм по эмодзи</b>: эмодзи-ребус.",
+    "emoji_game": "🎮 <b>Игра по эмодзи</b>: эмодзи-ребус про игру.",
+    "game_emoji_ai": "🎮 <b>Игра по эмодзи</b>: AI ребус.",
+    "dota_emoji": "🎮 <b>Герой Доты по эмодзи</b>: эмодзи про героя.",
+    "dota_replica": "🔊 <b>Герой по фразе</b>: чья фраза?",
+    "dota_voice": "🎙️ <b>Герой по голосу</b>: слушай голосовое.",
+    "dota_image": "🖼️ <b>Герой по арту</b>: нейросеть нарисовала героя.",
+    "dota_item": "🗡️ <b>Предмет по иконке</b>: нейросеть сгенерила иконку.",
+    "movie_poster": "🖼️ <b>Фильм по постеру</b>: AI-постер без названия.",
+    "movie_music": "🎵 <b>Фильм по музыке</b>: описание саундтрека + цитата.",
+    "movie_quote": "💬 <b>Фильм по цитате</b>: угадай фильм.",
     "math": "🧮 <b>Математика</b>: реши на скорость.",
 }
 
@@ -94,11 +81,19 @@ OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "")
 OPENAI_MODEL = os.getenv("OPENAI_MODEL", "gpt-3.5-turbo")
 GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
 
+# HuggingFace для картинок — 30к бесплатно, фоллбек Pollinations
+HF_TOKEN = os.getenv("HF_TOKEN", "")
+HF_MODEL = os.getenv("HF_MODEL", "stabilityai/stable-diffusion-xl-base-1.0")
+# Можно задать разные модели для разных типов
+HF_MODEL_ITEM = os.getenv("HF_MODEL_ITEM", "stabilityai/stable-diffusion-xl-base-1.0")
+HF_MODEL_POSTER = os.getenv("HF_MODEL_POSTER", "stabilityai/stable-diffusion-xl-base-1.0")
+
 WEB_ADMIN_ENABLED = os.getenv("WEB_ADMIN_ENABLED", "false").lower() == "true"
 WEB_ADMIN_PORT = int(os.getenv("WEB_ADMIN_PORT", "8000"))
 WEB_ADMIN_TOKEN = os.getenv("WEB_ADMIN_TOKEN", "admin123")
 
-HOROSCOPE_ENABLED = os.getenv("HOROSCOPE_ENABLED", "true").lower() == "true"
+# Гороскоп полностью отключен
+HOROSCOPE_ENABLED = False
 HOROSCOPE_TIME = os.getenv("HOROSCOPE_TIME", "09:00")
 
 TTS_ENABLED = os.getenv("TTS_ENABLED", "true").lower() == "true"

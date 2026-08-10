@@ -1,59 +1,75 @@
 """
-TTS генератор для игры угадай по голосу - бесплатно через gTTS (Google)
-Не требует моделей, легкий (5MB), работает на VPS 1GB
+TTS генератор для голосовых игр — бесплатно, легко для VPS 1GB
+Пробует по очереди:
+1. gTTS (Google) — 5MB, требует инет
+2. espeak + ffmpeg — оффлайн, роботизированный, но работает без инета (apt install espeak)
+3. Если все упало — возвращает None, бот отправит только текст
 """
 import os
 import random
 import tempfile
 import logging
+import subprocess
 
 logger = logging.getLogger(__name__)
 
-def text_to_speech_file(text: str, lang: str = "ru") -> str | None:
-    """
-    Генерирует mp3 файл из текста через gTTS
-    Возвращает путь к файлу или None если ошибка
-    """
+def _gtts_generate(text: str, lang: str = "ru") -> str | None:
     try:
         from gtts import gTTS
-        # gTTS не любит слишком длинный текст, режем до 300 символов
         text = text[:300].strip()
         if not text:
             return None
-        # Создаем временный файл
         fd, path = tempfile.mkstemp(suffix=".mp3")
         os.close(fd)
         tts = gTTS(text=text, lang=lang, slow=False)
         tts.save(path)
-        logger.info(f"TTS generated {path} for text {text[:50]}")
+        logger.info(f"gTTS ok {path}")
         return path
     except Exception as e:
-        logger.error(f"TTS error: {e}")
+        logger.warning(f"gTTS fail: {e}")
         return None
 
-def generate_dota_voice_file(replica: str) -> str | None:
-    """Генерит голос для реплики героя Доты"""
-    # Добавляем эффект для голоса? Пока просто текст
-    # Можно добавить на английском если русская озвучка плохая
-    return text_to_speech_file(replica, lang="ru")
+def _espeak_generate(text: str) -> str | None:
+    """Оффлайн fallback через espeak + ffmpeg"""
+    try:
+        text = text[:300].strip()
+        if not text:
+            return None
+        fd, wav_path = tempfile.mkstemp(suffix=".wav")
+        os.close(fd)
+        fd2, mp3_path = tempfile.mkstemp(suffix=".mp3")
+        os.close(fd2)
+        # espeak -v ru -s 130 -w /tmp/out.wav "text"
+        # Проверяем есть ли espeak
+        subprocess.run(["which", "espeak"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True)
+        subprocess.run(["espeak", "-v", "ru", "-s", "130", "-w", wav_path, text], timeout=10, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        # Конвертим wav -> mp3 через ffmpeg
+        subprocess.run(["ffmpeg", "-y", "-i", wav_path, "-codec:a", "libmp3lame", "-qscale:a", "6", mp3_path],
+                       timeout=10, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        # Чистим wav
+        try:
+            os.remove(wav_path)
+        except:
+            pass
+        if os.path.exists(mp3_path) and os.path.getsize(mp3_path) > 100:
+            logger.info(f"espeak ok {mp3_path}")
+            return mp3_path
+        return None
+    except Exception as e:
+        logger.warning(f"espeak fail: {e}")
+        return None
 
-def generate_movie_quote_voice(quote: str) -> str | None:
-    """Генерит голос для цитаты из фильма"""
-    return text_to_speech_file(quote, lang="ru")
-
-def generate_movie_music_hint_voice(film_name: str) -> str | None:
-    """Генерит голосовую подсказку для угадай фильм по музыке"""
-    # Мы не можем слать копирайт музыку, но можем сказать описание
-    hints = [
-        f"Угадай фильм по саундтреку. Это музыка из фильма {film_name}. Ну почти. Какая мелодия тебе вспоминается?",
-        f"Саундтрек из фильма {film_name}. Представь оркестр, эпик!",
-        f"Музыка из {film_name}. Давай, вспоминай!",
-    ]
-    # Для игры мы не палим название в голосе, даем описание
-    # Поэтому генерим нейтральную фразу
-    neutral = f"Угадай фильм по музыке! Очень известный саундтрек. Подсказка: фильм начинается на {film_name[0]}"
-    # Но для теста палим
-    return text_to_speech_file(random.choice(hints), lang="ru")
+def text_to_speech_file(text: str, lang: str = "ru") -> str | None:
+    # Пробуем gTTS
+    path = _gtts_generate(text, lang)
+    if path and os.path.exists(path) and os.path.getsize(path) > 100:
+        return path
+    # Фоллбек espeak
+    path = _espeak_generate(text)
+    if path:
+        return path
+    logger.error("All TTS methods failed")
+    return None
 
 def cleanup_file(path: str):
     try:

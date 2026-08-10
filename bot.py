@@ -34,6 +34,7 @@ from ai_generator import generate_question
 from horoscope import generate_funny_horoscope_for_user, build_morning_horoscope_message
 from tts_generator import text_to_speech_file, cleanup_file
 from question_filter import is_too_easy
+from image_generator import generate_image_with_fallback, get_detailed_prompt
 
 logging.basicConfig(level=logging.INFO, format='%(asctime)s %(levelname)s %(message)s')
 logger = logging.getLogger(__name__)
@@ -737,7 +738,10 @@ async def quest_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
         await update.message.reply_text(f"🎯 {user.first_name}: {correct}/10 до титула, осталось {10-correct}", parse_mode=ParseMode.HTML)
 
 async def horoscope_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    text = generate_funny_horoscope_for_user(update.effective_user.id, update.effective_user.first_name, config.HOROSCOPE_WITH_PROFANITY)
+    if not config.HOROSCOPE_ENABLED:
+        await update.message.reply_text("🔮 Гороскоп отключен админом.")
+        return
+    text = generate_funny_horoscope_for_user(update.effective_user.id, update.effective_user.first_name, config.HOROSCOPE_WITH_PROFANITY if hasattr(config, 'HOROSCOPE_WITH_PROFANITY') else False)
     await update.message.reply_text(text, parse_mode=ParseMode.HTML)
 
 async def mode_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
@@ -758,7 +762,6 @@ async def mode_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
 # Callbacks
 async def callback_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
     query = update.callback_query
-    await query.answer()
     data = query.data
     chat_id = update.effective_chat.id if update.effective_chat else query.message.chat_id
     user = query.from_user
@@ -768,6 +771,7 @@ async def callback_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
         try:
             c_id = int(parts[2]); exp_id = int(parts[3])
         except:
+            await query.answer("Ошибка данных", show_alert=True)
             return
         if user.id != exp_id:
             await query.answer("Только для ведущего!", show_alert=True)
@@ -776,7 +780,9 @@ async def callback_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
         if not game:
             await query.answer("Игра кончилась", show_alert=True)
             return
+        # Показываем слово ведущему как alert
         await query.answer(f"Слово: {game['answer'].upper()}\nОбъясняй без корня!", show_alert=True)
+        return
 
     elif data.startswith("truth_"):
         game_row = database.get_game(chat_id)
@@ -796,6 +802,13 @@ async def callback_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
             await query.answer("За Ложь!")
         extra["votes"]=votes
         database.update_game_extra(chat_id, extra)
+        return
+
+    # Для остальных callback — просто подтверждаем
+    try:
+        await query.answer()
+    except:
+        pass
 
 # === Text Handler (основа) ===
 
@@ -813,15 +826,47 @@ async def handle_text(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if not is_active_hours():
         return
 
-    # Антиспам: 10 сек после неправильного ответа
-    remaining = check_cooldown(chat_id, user.id)
-    if remaining > 0:
-        # Чтобы не спамить, отвечаем только если текст похож на попытку ответа (короткий)
-        if len(text) < 30:
-            await update.message.reply_text(f"⏳ {user.first_name}, подожди {int(remaining)+1}с — антиспам после неверного ответа!", reply_to_message_id=update.message.message_id)
+    game_row = database.get_game(chat_id)
+    if not game_row:
         return
 
-    game_row = database.get_game(chat_id)
+    # Проверяем является ли сообщение потенциальной попыткой ответа
+    # Если это просто болтовня (длинное, с эмодзи, английский и тд) — игнорим и не ставим КД
+    from games.base import normalize_text, is_russian_text, is_single_word
+    norm = normalize_text(text)
+    if not norm:
+        return
+
+    gtype = game_row["type"]
+
+    # Определяем потенциальная ли это попытка
+    is_potential = False
+    if gtype in ["quiz","dota_quiz","game_quiz","anagram","wordle","chain","alias","crocodile","dota_emoji","dota_replica","dota_image","dota_item","dota_voice"]:
+        # Для этих — одно русское слово
+        if is_single_word(norm) and is_russian_text(norm):
+            is_potential = True
+    elif gtype in ["emoji_movie","emoji_game","game_emoji_ai","movie_poster","movie_music","movie_quote"]:
+        # Для эмодзи/фильмов — может быть 1-3 слова на русском
+        if is_russian_text(norm.replace(' ','')):
+            is_potential = True
+    elif gtype in ["trivia","math","truth"]:
+        # Для викторины — буква или одно слово
+        if len(norm) <= 20:
+            is_potential = True
+    else:
+        is_potential = True
+
+    if not is_potential:
+        # Обычная болтовня — не считаем игрой и не ставим КД
+        return
+
+    # Антиспам: только для потенциальных попыток
+    remaining = check_cooldown(chat_id, user.id)
+    if remaining > 0:
+        await update.message.reply_text(f"⏳ {user.first_name}, подожди {int(remaining)+1}с — антиспам!", reply_to_message_id=update.message.message_id)
+        return
+
+    game = reconstruct_game(game_row)
     if not game_row:
         return
 
